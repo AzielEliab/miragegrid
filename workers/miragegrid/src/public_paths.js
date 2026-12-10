@@ -44,7 +44,7 @@ export function publicPathCap7Honesty() {
     public_icann_registrar: false,
     typed_on_icann_dns: false,
     cap7_typed_on_icann_dns: false,
-    factory_honesty: "LIVE",
+    factory_honesty: "names-plane",
     factory_honesty_live: true,
     factory_honesty_plane: "names-plane",
     factory_honesty_means: "names-plane active use; not a public ICANN or DNS publish",

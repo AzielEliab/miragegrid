@@ -100,8 +100,10 @@ the factory.
 Cap-7 is **not** publicly typed on ICANN DNS. Standard internet reaches
 **AZ domains only** (AZ.AzielEliab.AZ, AZ.AzielCorpusLibrary.AZ,
 AZ.Godlock.AZ, AZ.HeDidntJump.AZ) via the four hub websites. Those
-doors shuffle once, mirror the hubs while up, stand alone, and stay
-tamper-evident after the hubs die (hash-linked; no rewrite key).
+doors shuffle once, mirror the hubs while up, and stand alone.
+No rewrite key is issued after the hubs die. The row key
+`immutable_after_hub_down` stays so existing readers do not break.
+It is a legacy flag name. No hash is stored on the row.
 
 ### Access (AZnet + AZ Browser)
 

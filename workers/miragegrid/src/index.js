@@ -65,15 +65,15 @@ Always send \`User-Agent: Mozilla/5.0\`.
 
 | Method | Path | What |
 |--------|------|------|
-| GET | \`/mcp\` | LIVE public cite map (not JSON-RPC exec). Catalog MCP stays on AZ runtime. |
+| GET | \`/mcp\` | Public cite map (not JSON-RPC exec). Catalog MCP stays on AZ runtime. |
 | GET | \`/land\` | Cap-7 shuffle land cite (alias of \`/v1/shuffle/land\`). GET never plants. |
 | GET | \`/attest\` | Attest cite: syntactic prev+lockset only; ChainLock/zkattest SLOT. |
 | POST | \`/attest\` | Syntactic prev+lockset check → land coordination (not zkattest). |
-| GET | \`/bridge\` | LIVE door for aziel-runtime. Cap-7 shuffle + honesty. |
+| GET | \`/bridge\` | Cite door for aziel-runtime. Cap-7 shuffle + honesty. Not a LIVE factory stamp. |
 | GET | \`/v1/shuffle\` | CAP7-SHUFFLE-1.0 cite. |
 | POST | \`/v1/shuffle/ping\` | Ping until land. |
 | POST | \`/v1/shuffle/update\` | Update via the landed Cap-7 site. |
-| GET | \`/v1/cap7\` | Seven factory sites. Four real hub duplications, three decoys. LIVE. |
+| GET | \`/v1/cap7\` | Seven factory sites. Four design pairs, three decoys. resolves_to_hub false. Not a LIVE stamp. |
 | GET | \`/v1/aznet\` | AZnet pairing cite. sidenet = AZnet. Not ICANN. |
 | POST | \`/v1/aznet/access\` | AZnet token + AZ Browser flag, or one of 2 browser gateways. |
 | GET | \`/v1/health\` | Liveness plus deploy tip (\`tip\` / \`git_sha\`) and Cloudflare \`version_id\`. Names-plane \`cap7_live\` and \`cap7_factory_live\` are true. Registrar, ICANN, and public egress stay false. |
@@ -93,7 +93,7 @@ Always send \`User-Agent: Mozilla/5.0\`.
 | GET | \`/sitemap.xml\` \`/robots.txt\` | Growth-ON discovery. Sitemap lists first-party canonical URLs with \`lastmod\`. |
 | GET | \`/doors\` | Ecosystem cross-reference of the ten live public sites. Not a download-tracker door. |
 
-Naming lock: sidenet = AZnet. Cap-7 mesh DNS pairs with AZnet and AZ Browser. Softwares stay frozen. \`public_icann\` stays false. AZ Generator is not callable (\`AZG-NOT-CALLABLE\`). Exactly 2 Cap-7 names are public browser gateways (\`azgrid\`, \`azbooth\`). Other mesh names need an AZnet pairing token and an azbrowser flag. This Worker does not verify that token, does not run the AZnet engine, and does not run Node Gate claim/plant/flag/restore. \`radio_phy: false\`. Cap-7 is a mesh DNS factory (4 hub mirrors + 3 decoys), separate from per-node \`.aziel\` slots. It is not a public ICANN registrar and is not typed on ICANN DNS. Internet reaches AZ domains only (AZ.AzielEliab.AZ, AZ.AzielCorpusLibrary.AZ, AZ.Godlock.AZ, AZ.HeDidntJump.AZ) via the four hub websites. Factory honesty is LIVE on the names plane (control-plane coordination). public_icann stays false. That LIVE is not an ICANN DNS publish. Live nodes anchor the factory and those doors. FragGate is THE exec door.
+Naming lock: sidenet = AZnet. Cap-7 mesh DNS pairs with AZnet and AZ Browser. Softwares stay frozen. \`public_icann\` stays false. AZ Generator is not callable (\`AZG-NOT-CALLABLE\`). Exactly 2 Cap-7 names are public browser gateways (\`azgrid\`, \`azbooth\`). Other mesh names need an AZnet pairing token and an azbrowser flag. This Worker does not verify that token, does not run the AZnet engine, and does not run Node Gate claim/plant/flag/restore. \`radio_phy: false\`. Cap-7 is a mesh DNS factory (4 hub mirrors + 3 decoys), separate from per-node \`.aziel\` slots. It is not a public ICANN registrar and is not typed on ICANN DNS. Internet reaches AZ domains only (AZ.AzielEliab.AZ, AZ.AzielCorpusLibrary.AZ, AZ.Godlock.AZ, AZ.HeDidntJump.AZ) via the four hub websites. Factory cite honesty is names-plane (control-plane coordination). public_icann stays false. That cite is not an ICANN DNS publish. Live nodes anchor the factory and those doors. FragGate is THE exec door.
 
 **THIS IS NOT:** a VPN, an anonymity network, AZVPN, or hosted packet forwarding (\`packet_forwarding: false\`).
 
@@ -483,7 +483,7 @@ export default {
         real_duplication_count: 4,
         internet_reaches: "az-domains",
         typed_on_icann_dns: false,
-        factory_honesty: "LIVE",
+        factory_honesty: "names-plane",
         anchored_by_live_nodes: true,
         public_icann: false,
         public_icann_registrar: false,

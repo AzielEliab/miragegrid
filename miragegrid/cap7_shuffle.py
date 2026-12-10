@@ -7,7 +7,7 @@ ICANN registrar and not a hosted VPN. Not AZVPN. Not a public egress IP.
 
 Internet reaches AZ domains only, via the four hub websites. Those
 drop-ins shuffle once, mirror the hubs while they are up, stand alone,
-and stay tamper-evident after the hubs die. Live nodes anchor both layers.
+and no rewrite key is issued after the hubs die. Live nodes anchor both layers.
 Names-plane control-plane cite stays a separate honesty layer. A Cap-7
 site record does not stamp LIVE, does not stamp a ``.az`` suffix, and
 does not claim ``resolves_to_hub``.
@@ -282,7 +282,8 @@ HUB_GODLOCK = "https://godlock.uk/"
 HUB_HDJ = "https://hedidntjump.com/"
 
 # Public internet doors. Not Cap-7. Shuffle-once locked pairs.
-# Mirror the hub while it is up; stand alone; tamper-evident after the hub dies.
+# Mirror the hub while it is up; stand alone; no rewrite key is issued after the hub dies.
+# `immutable_after_hub_down` is a legacy key kept for readers. It is not a new claim.
 # These hub rows keep public_icann and resolves_to_hub. Factory site records do not inherit them.
 AZ_DOMAIN_DROP_INS: tuple[dict[str, str], ...] = (
     {
@@ -424,7 +425,6 @@ def site_record(site: Mapping[str, Any]) -> dict[str, Any]:
     real = label in REAL_HUB_DUPLICATIONS
     false_site = label in FALSE_SITES
     path = f"/cap7/{label}"
-    drop = az_domain_for_hub(str(site["canonical_hub"]))
     return {
         "label": label,
         "mesh_name": label,
@@ -484,7 +484,8 @@ def site_record(site: Mapping[str, Any]) -> dict[str, Any]:
         "azvpn": False,
         "public_icann_registrar": False,
         "separate_from_per_node_aziel_slots": True,
-        "internet_door": None if drop is None else site["canonical_hub"],
+        "internet_door": None,
+        "internet_door_note": "not an internet door; this factory row does not carry a hub URL",
         "is_live_door": False,
         "aznet_payload_host": False,
         "channel_plane_is_vpn": False,
@@ -547,6 +548,7 @@ def cap7_shuffle_dict() -> dict[str, Any]:
         "canonical_hubs": [row["canonical_hub"] for row in CANONICAL_HUBS],
         "named_mesh_designs": ["azcorpus", "azlibrary"],
         **outlast_honesty(),
+        "factory_honesty": "names-plane",
         "note": "Cap-7 is a mesh DNS factory: four hub mirrors and three decoys, separate from per-node .aziel slots. It shifts with StaticLock + MirageGrid cloak + cap7-egress (former label planned-egress). It is not a public ICANN registrar and not a hosted VPN. geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane: a region label, a sticky mesh node plus factory land for a TTL, and land rotation among the seven sites. They are not a public egress IP, not a Cloudflare geo-exit pool, and not packet forwarding. The update URL is this app Worker and does not vary by land label. Internet reaches AZ domains only, via hub HTTPS. Factory site records return resolves_to_hub false. They do not carry a LIVE stamp or a .az suffix. design_pair_of keeps the hub design relationship for the four design pairs. Names-plane cite honesty stays separate from those records. Live nodes anchor the factory and the AZ doors. FragGate stays THE door. vpn-hop, hop, tunnel, and mesh stay FG-STUB. Not AZVPN.",
     }
 
@@ -883,7 +885,7 @@ def hosted_bridge_doors() -> dict[str, Any]:
         "honesty": {
             "app_worker": "LIVE",
             "download_worker": "LIVE",
-            "factory": "LIVE",
+            "factory": "names-plane",
             "az_domains": "LIVE",
             "cap7_icann_dns": False,
             "hosted_endpoints": "LIVE",
@@ -909,6 +911,7 @@ def hosted_bridge_doors() -> dict[str, Any]:
             "egress_rotate": "planned",
         },
         **outlast_honesty(),
+        "factory_honesty": "names-plane",
         "az_generator": cite["az_generator"],
         "note": cite["note"],
     }
@@ -926,7 +929,7 @@ def refuse_cap7_typed_on_icann() -> dict[str, Any]:
             "internet_reaches": "az-domains",
             "az_domains": az_domain_rows(),
             "anchored_by_live_nodes": True,
-            "factory_honesty": "LIVE",
+            "factory_honesty": "names-plane",
             "icann_registrar_purchase": False,
             "spec": CAP7_SHUFFLE_SPEC,
         },
@@ -940,7 +943,7 @@ def public_gateway(label: str) -> dict[str, Any]:
             row = site_record(site)
             return _verdict(
                 True,
-                "CAP7-FACTORY-LIVE",
+                "CAP7-FACTORY-CITE",
                 verdict=YES,
                 message="Cap-7 factory site (design pair or decoy on the mesh naming factory). resolves_to_hub is false. Not an ICANN public door. Internet reaches AZ domains via hub HTTPS.",
                 extra={

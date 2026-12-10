@@ -400,7 +400,7 @@ def cap7_bridge_cite() -> dict[str, Any]:
         "typed_on_icann_dns": False,
         "internet_reachable": False,
         "internet_reaches": "az-domains",
-        "factory_honesty": "LIVE",
+        "factory_honesty": "names-plane",
         "anchored_by_live_nodes": True,
         "domain_anchor": "live-nodes",
         "real_hub_duplications": factory["real_hub_duplications"],
@@ -743,7 +743,7 @@ def _entry_from_claim(claim: Mapping[str, Any]) -> dict[str, Any]:
         entry["typed_on_icann_dns"] = False
         entry["internet_reachable"] = False
         entry["public_icann"] = False
-        entry["factory_honesty"] = "LIVE"
+        entry["factory_honesty"] = "names-plane"
         entry["anchored_by_live_nodes"] = True
     if not entry.get("canonical_hub"):
         return refuse_need_canonical_hub(name=host)
@@ -832,7 +832,7 @@ def build_bridge_registry(
             "az_domain_public_icann": True,
             "internet_reaches": "az-domains",
             "cap7_typed_on_icann_dns": False,
-            "factory_honesty": "LIVE",
+            "factory_honesty": "names-plane",
             "anchored_by_live_nodes": True,
             "public_icann_flag": bool(public_icann),
             "name_may_change": True,

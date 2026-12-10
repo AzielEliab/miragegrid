@@ -514,7 +514,7 @@ function refuseCap7OnIcann() {
   return verdict(false, "CAP7-NOT-ICANN-DNS", "refuse", "Cap-7 is not publicly typed on ICANN DNS. Internet reaches AZ domains via the four hub websites.", {
     typed_on_icann_dns: false,
     internet_reaches: "az-domains",
-    factory_honesty: "LIVE",
+    factory_honesty: "names-plane",
     icann_registrar_purchase: false,
   });
 }
@@ -610,7 +610,7 @@ async function entryFromClaim(claim) {
     entry.typed_on_icann_dns = false;
     entry.internet_reachable = false;
     entry.public_icann = false;
-    entry.factory_honesty = "LIVE";
+    entry.factory_honesty = "names-plane";
     entry.anchored_by_live_nodes = true;
   }
   if (!entry.canonical_hub) return refuseNeedCanonicalHub(host);
@@ -667,7 +667,7 @@ export async function buildBridgeRegistry(claims, opts) {
       az_domain_public_icann: true,
       internet_reaches: "az-domains",
       cap7_typed_on_icann_dns: false,
-      factory_honesty: "LIVE",
+      factory_honesty: "names-plane",
       anchored_by_live_nodes: true,
       public_icann_flag: !!options.public_icann,
       name_may_change: true,
@@ -704,6 +704,7 @@ export async function hostedBridgeDocument() {
   return {
     ...semanticBridgeDict(),
     ...(await buildBridgeRegistry([])),
+    factory_honesty: "names-plane",
     code: "BRIDGE-EMPTY",
     honesty: "empty-cap-7",
     names: named,

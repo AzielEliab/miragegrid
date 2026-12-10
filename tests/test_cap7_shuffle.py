@@ -89,6 +89,13 @@ def _assert_factory_record(record: Mapping[str, Any]) -> None:
     """A Cap-7 site record never resolves, and never carries LIVE or a .az suffix."""
     assert record.get("resolves_to_hub") is False
     assert record.get("public_icann") is not True
+    assert record.get("internet_door") is None
+    assert record.get("public_internet_door") is False
+    door_note = str(record.get("internet_door_note") or "")
+    assert door_note
+    assert "http" not in door_note
+    for host in ("azieleliab.com", "azielcorpuslibrary.net", "godlock.uk", "hedidntjump.com"):
+        assert host not in door_note
     assert record.get("packet_forwarding") is False
     assert record.get("decryption_complete") is not True
     assert record.get("paid_registrar") is not True
@@ -166,6 +173,14 @@ def test_hub_rows_stay_public_icann_resolves() -> None:
         assert row["honesty"] == "LIVE"
         assert row["cap7"] is False
         assert row["immutable_after_hub_down"] is True
+    import json
+    golden = json.dumps(rows, sort_keys=True, separators=(",", ":"))
+    assert golden == (
+        '[{"anchored_by_live_nodes":true,"author":"Aziel Eliab","canonical_hub":"https://www.azieleliab.com/","cap7":false,"cctld_purchase":false,"display_name":"AZ.AzielEliab.AZ","domain_anchor":"live-nodes","honesty":"LIVE","icann_registrar_purchase":false,"immutable_after_hub_down":true,"internet_reachable":true,"internet_url":"https://www.azieleliab.com/","mirror_host":"azieleliab.com","mirrors_while_up":true,"pool":4,"public_icann":true,"resolves_to_hub":true,"shuffle_once":true,"softwares_tab":false,"stands_alone":true},'
+        '{"anchored_by_live_nodes":true,"author":"Aziel Eliab","canonical_hub":"https://www.azielcorpuslibrary.net/","cap7":false,"cctld_purchase":false,"display_name":"AZ.AzielCorpusLibrary.AZ","domain_anchor":"live-nodes","honesty":"LIVE","icann_registrar_purchase":false,"immutable_after_hub_down":true,"internet_reachable":true,"internet_url":"https://www.azielcorpuslibrary.net/","mirror_host":"azielcorpuslibrary.net","mirrors_while_up":true,"pool":4,"public_icann":true,"resolves_to_hub":true,"shuffle_once":true,"softwares_tab":false,"stands_alone":true},'
+        '{"anchored_by_live_nodes":true,"author":"Aziel Eliab","canonical_hub":"https://godlock.uk/","cap7":false,"cctld_purchase":false,"display_name":"AZ.Godlock.AZ","domain_anchor":"live-nodes","honesty":"LIVE","icann_registrar_purchase":false,"immutable_after_hub_down":true,"internet_reachable":true,"internet_url":"https://godlock.uk/","mirror_host":"godlock.uk","mirrors_while_up":true,"pool":4,"public_icann":true,"resolves_to_hub":true,"shuffle_once":true,"softwares_tab":false,"stands_alone":true},'
+        '{"anchored_by_live_nodes":true,"author":"Aziel Eliab","canonical_hub":"https://hedidntjump.com/","cap7":false,"cctld_purchase":false,"display_name":"AZ.HeDidntJump.AZ","domain_anchor":"live-nodes","honesty":"LIVE","icann_registrar_purchase":false,"immutable_after_hub_down":true,"internet_reachable":true,"internet_url":"https://hedidntjump.com/","mirror_host":"hedidntjump.com","mirrors_while_up":true,"pool":4,"public_icann":true,"resolves_to_hub":true,"shuffle_once":true,"softwares_tab":false,"stands_alone":true}]'
+    )
     for row in cap7_roster():
         assert row["public_icann"] is False
         assert row["resolves_to_hub"] is False
@@ -259,7 +274,7 @@ def test_az_domains_are_the_only_internet_doors() -> None:
         assert row["internet_url"] == row["canonical_hub"]
     gate = public_gateway("azgrid")
     assert gate["ok"] is True
-    assert gate["code"] == "CAP7-FACTORY-LIVE"
+    assert gate["code"] == "CAP7-FACTORY-CITE"
     assert gate["internet_reachable"] is False
     assert gate["hub_duplication"] is True
     decoy = public_gateway("azbooth")
@@ -356,7 +371,7 @@ def test_bridge_doors_and_app_worker_live() -> None:
     assert doors["app_worker"]["cite"] is True
     assert doors["app_worker"]["url"] == APP_WORKER_HOST
     assert doors["honesty"]["app_worker"] == "LIVE"
-    assert doors["honesty"]["factory"] == "LIVE"
+    assert doors["honesty"]["factory"] == "names-plane"
     assert doors["honesty"]["az_domains"] == "LIVE"
     assert doors["internet_reaches"] == "az-domains"
     assert doors["typed_on_icann_dns"] is False
@@ -387,7 +402,7 @@ def test_bridge_doors_and_app_worker_live() -> None:
     assert land["is_live_door"] is False
     law = cap7_shuffle_dict()
     assert law["domain_anchor"] == "live-nodes"
-    assert law["factory_honesty"] == "LIVE"
+    assert law["factory_honesty"] == "names-plane"
     assert law["open_proxy"] is False
     assert law["fraggate_single_door"] is True
     cite = shuffle_cite()

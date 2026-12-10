@@ -30,7 +30,7 @@ export function citeDocument() {
     public_icann: false,
     typed_on_icann_dns: false,
     internet_reaches: "az-domains",
-    factory_honesty: "LIVE",
+    factory_honesty: "names-plane",
     anchored_by_live_nodes: true,
     radio_phy: false,
     channel_plane_is_vpn: false,

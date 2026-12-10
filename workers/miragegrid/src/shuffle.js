@@ -192,7 +192,7 @@ export async function ping(body, { method } = {}) {
   }
   if (b.typed_on_icann_dns || b.cap7_on_icann) {
     return verdict(false, "CAP7-NOT-ICANN-DNS", "refuse", "Cap-7 is not publicly typed on ICANN DNS. Internet reaches AZ domains via the four hub websites.", {
-      typed_on_icann_dns: false, internet_reaches: "az-domains", factory_honesty: "LIVE",
+      typed_on_icann_dns: false, internet_reaches: "az-domains", factory_honesty: "names-plane",
     });
   }
   if (b.invent_first_flag) {

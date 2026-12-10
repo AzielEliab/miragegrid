@@ -212,7 +212,6 @@ export function siteRecord(site) {
   const real = REAL_HUB_DUPLICATIONS.includes(label);
   const falseSite = FALSE_SITES.includes(label);
   const path = "/cap7/" + label;
-  const drop = AZ_DOMAIN_DROP_INS.find((row) => row.canonical_hub === site.canonical_hub);
   return {
     label,
     mesh_name: label,
@@ -272,7 +271,8 @@ export function siteRecord(site) {
     azvpn: false,
     public_icann_registrar: false,
     separate_from_per_node_aziel_slots: true,
-    internet_door: drop ? site.canonical_hub : null,
+    internet_door: null,
+    internet_door_note: "not an internet door; this factory row does not carry a hub URL",
     is_live_door: false,
     aznet_payload_host: false,
     channel_plane_is_vpn: false,
@@ -340,6 +340,7 @@ export function cap7ShuffleDict() {
     canonical_hubs: [HUB_AE, HUB_CORPUS, HUB_GODLOCK, HUB_HDJ],
     named_mesh_designs: ["azcorpus", "azlibrary"],
     ...outlastHonesty(),
+    factory_honesty: "names-plane",
     note: "Cap-7 is a mesh DNS factory: four hub mirrors and three decoys, separate from per-node .aziel slots. It shifts with StaticLock + MirageGrid cloak + cap7-egress (former label planned-egress). It is not a public ICANN registrar and not a hosted VPN. geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane: a region label, a sticky mesh node plus factory land for a TTL, and land rotation among the seven sites. They are not a public egress IP, not a Cloudflare geo-exit pool, and not packet forwarding. The update URL is this app Worker and does not vary by land label. Internet reaches AZ domains only, via hub HTTPS. Factory site records return resolves_to_hub false. They do not carry a LIVE stamp or a .az suffix. design_pair_of keeps the hub design relationship for the four design pairs. Names-plane cite honesty stays separate from those records. public_icann is false. That cite is not an ICANN or DNS publish. Live nodes anchor the factory and the AZ doors. FragGate stays THE door. vpn-hop, hop, tunnel, and mesh stay FG-STUB. Not AZVPN.",
   };
 }
@@ -398,7 +399,7 @@ export function hostedBridgeDoors() {
     honesty: {
       app_worker: "LIVE",
       download_worker: "LIVE",
-      factory: "LIVE",
+      factory: "names-plane",
       az_domains: "LIVE",
       cap7_icann_dns: false,
       hosted_endpoints: "LIVE",
@@ -428,6 +429,7 @@ export function hostedBridgeDoors() {
       public_egress_ip: false,
     },
     ...outlastHonesty(),
+    factory_honesty: "names-plane",
     az_generator: law.az_generator,
     note: law.note,
   };
@@ -449,7 +451,7 @@ export function publicGateway(label) {
   const row = siteRecord(site);
   return {
     ok: true,
-    code: "CAP7-FACTORY-LIVE",
+    code: "CAP7-FACTORY-CITE",
     verdict: "yes",
     yes: true,
     message: "Cap-7 factory site on the names plane (design pair or decoy). resolves_to_hub is false. public_icann is false. Not an ICANN DNS publish. Internet reaches AZ domains via hub HTTPS.",
@@ -475,7 +477,7 @@ export function aznetCite(label) {
   const row = siteRecord(site);
   return {
     ok: true,
-    code: "CAP7-FACTORY-LIVE",
+    code: "CAP7-FACTORY-CITE",
     verdict: "yes",
     yes: true,
     message: "Cap-7 factory cite on the AZnet plane. resolves_to_hub is false. Not typed on ICANN DNS. Internet reaches AZ domains via hub HTTPS.",

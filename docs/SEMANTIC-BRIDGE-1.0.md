@@ -89,9 +89,11 @@ egress-rotate are LIVE on the Cap-7 control plane and are not a public egress IP
 | https://hedidntjump.com/ | hedidntjump |
 
 AZ domain doors (`public_icann: true`, `resolves_to_hub: true`,
-`internet_reachable: true`) mirror those hubs while they are up, stand
-alone, and stay tamper-evident after the hubs die (hash-linked; no
-rewrite key). Live nodes anchor them. Cap-7 factory site records do
+`internet_reachable: true`) mirror those hubs while they are up and
+stand alone. No rewrite key is issued after the hubs die. The row key
+`immutable_after_hub_down` stays so existing readers do not break.
+It is a legacy flag name. No hash is stored on the row. Live nodes
+anchor them. Cap-7 factory site records do
 not inherit `public_icann` or `resolves_to_hub`. They do not stamp
 `LIVE` or a `.az` suffix. `design_pair_of` keeps the hub design
 relationship. `name_may_change` is **true** on relocatable Cap-7 labels.
@@ -170,7 +172,7 @@ Locked fields:
 - `design_of` — `{azcorpus, azlibrary}` → https://www.azielcorpuslibrary.net/ (provenance)
 - `typed_on_icann_dns` — `false` for Cap-7
 - `internet_reaches` — `az-domains`
-- `resolves_to_hub` — `true` on AZ domain doors and on the four real hub duplications
+- `resolves_to_hub` — `true` on the four AZ domain doors only. Cap-7 factory rows, including the four design pairs, return `false`
 - AZnet / AZ Browser access (pair, never merge; not naked public DNS)
 - link to `/v1/mesh/az-generator`
 - Person `@id` https://www.azieleliab.com/#aziel
