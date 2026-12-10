@@ -128,9 +128,9 @@ def person_id() -> dict[str, str]:
     return {"@id": PERSON_ID, "name": MESH_LAW_AUTHOR}
 
 
-def honest_mesh_name(label: str, suffix: str = AZ_TLD) -> str:
+def honest_mesh_name(label: str, suffix: str = AZIEL_TLD) -> str:
     host = str(label or "").strip().lower().split(".")[0]
-    suf = str(suffix or AZ_TLD).strip().lower()
+    suf = str(suffix or AZIEL_TLD).strip().lower()
     if not suf.startswith("."):
         suf = "." + suf
     return host + suf
@@ -190,7 +190,7 @@ def design_pack_url(label: str) -> str:
     return WORKER_HOST + "/design-packs/" + label + ".json"
 
 
-def named_mesh_entry(site: Mapping[str, Any], *, suffix: str = AZ_TLD) -> dict[str, Any]:
+def named_mesh_entry(site: Mapping[str, Any], *, suffix: str = AZIEL_TLD) -> dict[str, Any]:
     label = str(site["label"])
     digest = design_pack_sha256(label)
     entry = {
@@ -241,7 +241,7 @@ def design_pack_index() -> dict[str, Any]:
     return out
 
 
-def named_mesh_sites(*, suffix: str = AZ_TLD) -> dict[str, Any]:
+def named_mesh_sites(*, suffix: str = AZIEL_TLD) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for site in NAMED_MESH_SITES:
         entry = named_mesh_entry(site, suffix=suffix)
@@ -675,7 +675,8 @@ def _entry_from_claim(claim: Mapping[str, Any]) -> dict[str, Any]:
     if isinstance(claim.get("design_pack"), Mapping):
         pack = _hex64(claim["design_pack"].get("sha256")) or pack
 
-    az_door = _is_az_display(host) or _is_hub_host(host)
+    display_az = _is_az_display(host)
+    az_door = _is_hub_host(host)
     wants_resolve = (
         claim.get("resolves_to_hub") is True
         or bool(claim.get("cname_to_hub") or claim.get("redirect_to_hub"))
@@ -722,13 +723,33 @@ def _entry_from_claim(claim: Mapping[str, Any]) -> dict[str, Any]:
             entry["tip_sha256"] = design_pack_sha256(label)
         if site.get("upload_plane"):
             entry["upload_plane"] = site["upload_plane"]
+    if display_az:
+        entry["status"] = "index-label"
+        entry["icann"] = False
+        entry["public_icann"] = False
+        entry["typed_on_icann_dns"] = False
+        entry["internet_reachable"] = False
+        entry["resolves_to_hub"] = False
+        entry["honesty"] = "names-plane"
+        entry["display_name_resolves_via_dns"] = False
+        entry["cap7"] = False
+        entry["mesh_name"] = host
+        entry["person"] = person_id()
+        if design_of:
+            entry["design_of"] = design_of
+            entry["canonical_hub"] = design_of
+        return entry
     if az_door:
         entry["design_of"] = design_of
         entry["canonical_hub"] = design_of
         entry["internet_url"] = design_of
+        entry["hub_site_internet_reachable"] = True
         entry["internet_reachable"] = True
+        entry["hub_site_public_icann"] = True
         entry["public_icann"] = True
+        entry["hub_site_resolves_to_hub"] = True
         entry["resolves_to_hub"] = True
+        entry["hub_site_honesty"] = "LIVE"
         entry["honesty"] = "LIVE"
         entry["anchored_by_live_nodes"] = True
         entry["domain_anchor"] = "live-nodes"
@@ -770,10 +791,14 @@ def build_bridge_registry(
     cap7_on_icann: bool = False,
     icann_registrar_purchase: bool = False,
     cctld_purchase: bool = False,
-    suffix: str = AZ_TLD,
+    suffix: str = AZIEL_TLD,
     include_named_sites: bool = True,
 ) -> dict[str, Any]:
-    """Named mesh sites always listed. AZ domains are the public internet doors."""
+    """Public default lists named mesh sites under .aziel.
+
+    suffix=".az" is internal to the Cap-7 mesh. It is not a public suffix
+    and is never resolved via ICANN.
+    """
     if icann_publish or icann_registrar_purchase or cctld_purchase:
         return refuse_azg_icann_publish()
     if typed_on_icann_dns or cap7_on_icann:
@@ -831,8 +856,14 @@ def build_bridge_registry(
             "spec": SEMANTIC_BRIDGE_SPEC,
             "public_icann": False,
             "resolves_to_hub": bool(resolve_to_hub),
-            "az_domain_public_icann": True,
-            "internet_reaches": "az-domains",
+            "hub_site_public_icann": True,
+            "hub_site_hosts": [
+                "azieleliab.com",
+                "azielcorpuslibrary.net",
+                "godlock.uk",
+                "hedidntjump.com",
+            ],
+            "internet_reaches": "hub-websites",
             "cap7_typed_on_icann_dns": False,
             "factory_honesty": "names-plane",
             "anchored_by_live_nodes": True,

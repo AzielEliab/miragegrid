@@ -84,6 +84,38 @@ def test_law_stamp_public_icann_false_and_person() -> None:
     assert mesh["semantic_bridge"]["public_icann"] is False
 
 
+def test_public_registry_has_no_az_domain_icann_key() -> None:
+    import re
+
+    from miragegrid.sidenet import sidenet_dict
+
+    bad = re.compile(r"^az_domains?_public_icann$")
+
+    def walk(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                assert bad.match(str(key)) is None, key
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    door = build_bridge_registry([])
+    assert door["internet_reaches"] == "hub-websites"
+    assert "azcorpus.az" not in door["names"]
+    assert "azcorpus.aziel" in door["names"]
+    walk(door)
+    walk(hosted_bridge_document())
+    walk(sidenet_dict())
+    shown = build_bridge_registry(
+        [{"name": "az.azieleliab.az", "design_of": "https://www.azieleliab.com/"}]
+    )
+    label = shown["names"]["az.azieleliab.az"]
+    assert label["public_icann"] is False
+    assert label["icann"] is False
+    assert label["honesty"] != "LIVE"
+
+
 def test_empty_cap7_is_slot_empty_list() -> None:
     empty = build_bridge_registry([])
     assert empty["ok"] is True
@@ -94,10 +126,11 @@ def test_empty_cap7_is_slot_empty_list() -> None:
     assert empty["invented_first_flag_https"] is False
     assert empty["public_icann"] is False
     assert FIRST_CLAIM_NAME not in empty["names"]
-    assert "azcorpus.az" in empty["names"]
-    assert "azlibrary.az" in empty["names"]
-    corpus = empty["names"]["azcorpus.az"]
-    library = empty["names"]["azlibrary.az"]
+    assert "azcorpus.aziel" in empty["names"]
+    assert "azlibrary.aziel" in empty["names"]
+    assert "azcorpus.az" not in empty["names"]
+    corpus = empty["names"]["azcorpus.aziel"]
+    library = empty["names"]["azlibrary.aziel"]
     assert corpus["status"] == "named-mesh-site"
     assert corpus["public_icann"] is False
     assert corpus["download_open"] is True
@@ -228,7 +261,9 @@ def test_refuse_hub_resolution_and_icann_publish() -> None:
     assert refuse_hub_resolution()["code"] == "BRIDGE-NO-HUB-RESOLVE"
     doors = build_bridge_registry([], public_icann=True)
     assert doors["ok"] is True
-    assert doors["internet_reaches"] == "az-domains"
+    assert doors["internet_reaches"] == "hub-websites"
+    assert doors["hub_site_public_icann"] is True
+    assert "az_domain_public_icann" not in doors
     assert doors["cap7_typed_on_icann_dns"] is False
     assert build_bridge_registry([], icann_publish=True)["code"] == "BRIDGE-NO-ICANN-PUBLISH"
     assert build_bridge_registry([], cctld_purchase=True)["code"] == "BRIDGE-NO-ICANN-PUBLISH"
@@ -290,8 +325,8 @@ def test_zone_bridge_registry_does_not_map_to_hubs() -> None:
     _assert_mesh_entry_law(doc["names"]["mesh-only-three.az"])
     labels = {row["label"] for row in DESIGN_HUBS}
     assert labels == {"azieleliab", "azielcorpuslibrary", "godlock", "hedidntjump"}
-    assert "azcorpus.az" in doc["names"]
-    assert doc["names"]["azcorpus.az"]["fifth_product"] is False
+    assert "azcorpus.aziel" in doc["names"]
+    assert doc["names"]["azcorpus.aziel"]["fifth_product"] is False
     assert doc["fifth_product"] is False
 
 

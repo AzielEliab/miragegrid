@@ -31,14 +31,14 @@ assert(bridge.code === "BRIDGE-CAP7-SHUFFLE", "bridge code");
 assert(bridge.app_worker.status === "live-app", "app live");
 assert(bridge.honesty.factory === "names-plane" && bridge.factory_honesty === "names-plane", "bridge factory honesty is names-plane");
 assert(bridge.cap7.every((row) => row.internet_door === null && row.public_internet_door === false), "bridge factory rows carry no internet door");
-assert(bridge.honesty.az_domains === "LIVE", "az domains live");
+assert(bridge.honesty.az_domains === "names-plane" && bridge.honesty.hub_sites === "LIVE" && bridge.honesty.cap7_hosted_endpoints === "names-plane", "az domains names-plane");
 assert(bridge.public_icann === false, "cap7 not icann dns");
 assert(bridge.internet_reaches === "az-domains", "internet is az domains");
 assert(bridge.false_site_count === 3, "three decoys");
 assert(bridge.real_duplication_count === 4, "four real");
 assert(bridge.radio_phy === false, "no radio");
 assert(bridge.az_domains.length === 4, "four az doors");
-assert(bridge.az_domains.every((row) => row.hub_site_public_icann === true && row.hub_site_resolves_to_hub === true && row.display_name_resolves_via_dns === false && row.public_icann === undefined && row.internet_reachable === true), "az doors scope icann to the hub site");
+assert(bridge.az_domains.every((row) => row.hub_site_public_icann === true && row.hub_site_resolves_to_hub === true && row.display_name_resolves_via_dns === false && row.public_icann === undefined && row.hub_site_internet_reachable === true && row.hub_site_honesty === "LIVE" && row.internet_reachable === undefined && row.honesty === undefined), "az doors scope icann to the hub site");
 const hubNames = ["AZ.AzielEliab.aziel", "AZ.AzielCorpusLibrary.aziel", "AZ.Godlock.aziel", "AZ.HeDidntJump.aziel"];
 assert(JSON.stringify(azDomainRows().map((row) => row.display_name)) === JSON.stringify(hubNames), "js hub display names");
 assert(JSON.stringify(bridge.az_domains.map((row) => row.display_name)) === JSON.stringify(hubNames), "bridge hub display names");
@@ -309,7 +309,15 @@ assert(sidenetBody.code === "AZN-CAP7-CITE", "aznet code");
 assert(sidenetBody.naming_lock === "sidenet=AZnet", "naming lock");
 assert(sidenetBody.browser_name === "AZ Browser" && sidenetBody.pairs_with.join("|") === "AZnet|AZ Browser", "pair display names");
 assert(sidenetBody.l0_public_path_changed === false, "l0 unchanged");
-assert(sidenetBody.l0.az_domains_public_icann === true, "l0 az domains stay public");
+assert(sidenetBody.l0.hub_site_public_icann === true && sidenetBody.l0.internet_reaches === "hub-websites" && sidenetBody.l0.az_domains_public_icann === undefined, "l0 hub sites stay public");
+function rejectAzDomainIcannKey(value, label) {
+  if (!value || typeof value !== "object") return;
+  for (const [key, item] of Object.entries(value)) {
+    assert(!/^az_domains?_public_icann$/.test(key), label + " serves " + key);
+    rejectAzDomainIcannKey(item, label);
+  }
+}
+rejectAzDomainIcannKey(sidenetBody, "/v1/aznet");
 assert(sidenetBody.public_icann === false, "aznet pair not icann");
 assert(sidenetBody.callable === false, "generator not callable");
 assert(sidenetBody.runs_aznet_engine === false, "does not run aznet engine");

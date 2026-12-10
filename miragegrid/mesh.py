@@ -2428,6 +2428,7 @@ def az_generator_dict() -> dict[str, Any]:
         "aziel_tld": AZIEL_TLD,
         "resolves_via_icann": False,
         "scope": "cap7-mesh-only",
+        "mesh_suffix_note": "internal to the Cap-7 mesh, not a public suffix, never resolved via ICANN",
         "access": {"aznet": True, "azbrowser": True, "merge": False, "naked_public_dns": False},
         "cctld_takeover": False,
         "radio_phy": False,

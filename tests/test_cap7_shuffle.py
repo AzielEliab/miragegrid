@@ -174,8 +174,10 @@ def test_hub_rows_stay_public_icann_resolves() -> None:
         assert row["display_name_resolves_via_dns"] is False
         assert "public_icann" not in row
         assert "resolves_to_hub" not in row
-        assert row["internet_reachable"] is True
-        assert row["honesty"] == "LIVE"
+        assert row["hub_site_internet_reachable"] is True
+        assert row["hub_site_honesty"] == "LIVE"
+        assert "internet_reachable" not in row
+        assert "honesty" not in row
         assert row["cap7"] is False
         assert row["no_rewrite_after_hub_down"] is True
         assert not any(str(key).startswith("immutable") for key in row)
@@ -366,8 +368,10 @@ def test_az_domains_are_the_only_internet_doors() -> None:
         assert row["hub_site_public_icann"] is True
         assert row["hub_site_resolves_to_hub"] is True
         assert row["display_name_resolves_via_dns"] is False
-        assert row["internet_reachable"] is True
-        assert row["honesty"] == "LIVE"
+        assert row["hub_site_internet_reachable"] is True
+        assert row["hub_site_honesty"] == "LIVE"
+        assert "internet_reachable" not in row
+        assert "honesty" not in row
         assert row["shuffle_once"] is True
         assert row["stands_alone"] is True
         assert row["no_rewrite_after_hub_down"] is True
@@ -477,7 +481,9 @@ def test_bridge_doors_and_app_worker_live() -> None:
     assert doors["app_worker"]["url"] == APP_WORKER_HOST
     assert doors["honesty"]["app_worker"] == "LIVE"
     assert doors["honesty"]["factory"] == "names-plane"
-    assert doors["honesty"]["az_domains"] == "LIVE"
+    assert doors["honesty"]["az_domains"] == "names-plane"
+    assert doors["honesty"]["hub_sites"] == "LIVE"
+    assert doors["honesty"]["cap7_hosted_endpoints"] == "names-plane"
     assert doors["internet_reaches"] == "az-domains"
     assert doors["typed_on_icann_dns"] is False
     assert doors["false_site_count"] == 3

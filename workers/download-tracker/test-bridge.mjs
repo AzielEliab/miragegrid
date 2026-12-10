@@ -85,7 +85,8 @@ assert(claimed.names["www.survivalnetwork.az"].icann === false, "row icann false
 assert(claimed.names["www.survivalnetwork.az"].canonical_hub === "https://www.azieleliab.com/", "claimed hub");
 assert(claimed.names["www.survivalnetwork.az"].tip === tip, "claimed tip");
 assert(claimed.names["www.survivalnetwork.az"].name_may_change === true, "claimed name may change");
-assert(claimed.names["azcorpus.az"].status === "named-mesh-site", "named site stays");
+assert(claimed.names["azcorpus.aziel"].status === "named-mesh-site", "named site stays");
+assert(claimed.names["azcorpus.az"] === undefined, "public default does not emit .az mesh names");
 assert((await buildBridgeRegistry([{ name: "orphan.az", tip_sha256: tip }])).code === "BRIDGE-NEED-CANONICAL-HUB", "need hub");
 assert(
   (await buildBridgeRegistry([{ name: "orphan.az", design_of: "https://godlock.uk/" }])).code === "BRIDGE-NEED-TIP",
@@ -100,7 +101,7 @@ assert(refuseAzgIcannPublish().code === "BRIDGE-NO-ICANN-PUBLISH", "icann publis
 assert(refuseHubResolution().code === "BRIDGE-NO-HUB-RESOLVE", "hub resolve refuse");
 assert(refuseInventFirstFlagHttps().code === "BRIDGE-NO-INVENT-HTTPS", "invent refuse");
 const azDoors = await buildBridgeRegistry([], { public_icann: true });
-assert(azDoors.ok === true && azDoors.internet_reaches === "az-domains", "az doors allowed");
+assert(azDoors.ok === true && azDoors.internet_reaches === "hub-websites" && azDoors.hub_site_public_icann === true && azDoors.az_domain_public_icann === undefined, "hub websites allowed");
 assert((await buildBridgeRegistry([], { cctld_purchase: true })).code === "BRIDGE-NO-ICANN-PUBLISH", "cctld purchase refuse");
 assert((await buildBridgeRegistry([], { invent_first_flag: true })).code === "BRIDGE-NO-INVENT-HTTPS", "invent empty");
 assert(
@@ -113,7 +114,7 @@ const llms = llmsTxt();
 assert(llms.includes("SEMANTIC-BRIDGE-1.0"), "llms law");
 assert(llms.includes("public_icann:false"), "llms public_icann");
 assert(llms.includes("azcorpus.aziel"), "llms azcorpus");
-assert(llms.includes("Only the hub websites are ICANN domains") && llms.includes("display_name_resolves_via_dns is false"), "llms scopes icann to hub websites");
+assert(llms.includes("Only the hub websites are ICANN domains") && llms.includes("display_name_resolves_via_dns is false") && !llms.includes("az_domain_public_icann") && !llms.includes("Those doors are public_icann:true"), "llms scopes icann to hub websites");
 assert(llms.includes("azlibrary.aziel"), "llms azlibrary");
 assert(llms.includes("/design-packs/azcorpus.json"), "llms pack");
 assert(!llms.includes("15:20"), "no 15:20");
@@ -223,11 +224,30 @@ function assertMeshOnlyAz(value, ancestors) {
 }
 assertMeshOnlyAz(azgBody, []);
 assert(azgBody.resolves_via_icann === false && azgBody.scope === "cap7-mesh-only", "az-generator scope");
+assert(azgBody.az_generator.resolves_via_icann === false && azgBody.az_generator.scope === "cap7-mesh-only", "nested generator labels");
+assert(azgBody.grid_shift.resolves_via_icann === false && azgBody.grid_shift.scope === "cap7-mesh-only", "nested grid-shift labels");
+assert(azgBody.public_stack.resolves_via_icann === false && azgBody.public_stack.scope === "cap7-mesh-only", "nested public-stack labels");
+assert(azgBody.semantic_bridge.first_flag === "www.survivalnetwork.aziel" && azgBody.semantic_bridge.suffix_order[0] === ".aziel", "semantic bridge first flag");
+assert(azgBody.mesh_suffix_note === "internal to the Cap-7 mesh, not a public suffix, never resolved via ICANN" && azgBody.az_generator.mesh_suffix_note === azgBody.mesh_suffix_note, "generator mesh suffix note");
+assert(azgBody.suffix_order[0] === ".az" && azgBody.az_generator.suffix_order[0] === ".az", "generator suffix stays mesh");
+function rejectAzDomainIcannKey(value, label) {
+  if (!value || typeof value !== "object") return;
+  for (const [key, item] of Object.entries(value)) {
+    assert(!/^az_domains?_public_icann$/.test(key), label + " serves " + key);
+    rejectAzDomainIcannKey(item, label);
+  }
+}
+rejectAzDomainIcannKey(bridgeJsonDoc, "bridge.json");
+rejectAzDomainIcannKey(bridgeDoc, "/v1/bridge");
+assert(bridgeDoc.internet_reaches === "hub-websites" && bridgeDoc.suffix_order[0] === ".aziel" && bridgeDoc.suffix_order[0] !== ".az", "served bridge suffix");
+const displayAz = await buildBridgeRegistry([{ name: "az.azieleliab.az", design_of: "https://www.azieleliab.com/" }]);
+assert(displayAz.names["az.azieleliab.az"].public_icann === false && displayAz.names["az.azieleliab.az"].icann === false && displayAz.names["az.azieleliab.az"].honesty !== "LIVE", "az display is not icann");
 const llmsDoor = await (await hit("/llms.txt")).text();
 const openapiDoor = await (await hit("/openapi.json")).text();
 const indexDoor = renderIndexHtml({ views: 0, downloads: 0, breakdown: [], github: {} });
 assert(!azToken.test(llmsDoor) && !azHost.test(llmsDoor), "llms emits .az");
 assert(!azToken.test(openapiDoor) && !azHost.test(openapiDoor), "openapi emits .az");
+assert(openapiDoor.includes("hub_site_public_icann:true") && !openapiDoor.includes("az_domain_public_icann") && !openapiDoor.includes("az_domains_public_icann"), "openapi scopes icann to hub websites");
 assert(!azToken.test(indexDoor) && !azHost.test(indexDoor), "index emits .az");
 
 const packRes = await hit("/design-packs/azcorpus.json");

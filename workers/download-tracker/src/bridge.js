@@ -100,7 +100,7 @@ export function personId() {
 
 export function honestMeshName(label, suffix) {
   const host = String(label || "").trim().toLowerCase().split(".")[0];
-  let suf = String(suffix == null ? ".az" : suffix).trim().toLowerCase();
+  let suf = String(suffix == null ? ".aziel" : suffix).trim().toLowerCase();
   if (!suf.startsWith(".")) suf = "." + suf;
   return host + suf;
 }
@@ -159,14 +159,14 @@ function designPackUrl(label) {
 
 export function namedMeshEntry(site, suffix, digest) {
   const label = site.label;
-  const meshName = honestMeshName(label, suffix || ".az");
+  const meshName = honestMeshName(label, suffix || ".aziel");
   const entry = {
     status: "named-mesh-site",
     label,
     role: site.role,
     design: site.design,
     mesh_name: meshName,
-    suffix: String(suffix || ".az").startsWith(".") ? String(suffix || ".az") : "." + String(suffix || ".az"),
+    suffix: String(suffix || ".aziel").startsWith(".") ? String(suffix || ".aziel") : "." + String(suffix || ".aziel"),
     suffix_order: SUFFIX_ORDER.slice(),
     name_may_change: true,
     canonical_hub: site.canonical_hub,
@@ -214,7 +214,7 @@ export async function namedMeshSites(suffix) {
   for (const site of NAMED_MESH_SITES) {
     const body = designPackBody(site.label);
     const digest = await sha256Hex(canonicalJson(body));
-    const entry = namedMeshEntry(site, suffix || ".az", digest);
+    const entry = namedMeshEntry(site, suffix || ".aziel", digest);
     out[entry.mesh_name] = entry;
   }
   return out;
@@ -524,7 +524,8 @@ function refuseCap7OnIcann() {
 async function entryFromClaim(claim) {
   const host = String(claim.name || "");
   const cap7Name = cap7Label(host);
-  const azDoor = AZ_DISPLAY.has(host.toLowerCase()) || isHubHost(host);
+  const displayAz = AZ_DISPLAY.has(host.toLowerCase());
+  const azDoor = isHubHost(host);
   const claimsIcann = claim.icann === true || claim.public_icann === true || claim.typed_on_icann_dns === true;
   if (cap7Name && claimsIcann) return refuseCap7OnIcann();
   if (claimsIcann && !cap7Name && !isHubHost(host) && !azDoor) return refusePublicDnsClaim("claim-icann");
@@ -588,13 +589,35 @@ async function entryFromClaim(claim) {
     if (!entry.tip_sha256) entry.tip_sha256 = digest;
     if (site.upload_plane) entry.upload_plane = site.upload_plane;
   }
+  if (displayAz) {
+    entry.status = "index-label";
+    entry.icann = false;
+    entry.public_icann = false;
+    entry.typed_on_icann_dns = false;
+    entry.internet_reachable = false;
+    entry.resolves_to_hub = false;
+    entry.honesty = "names-plane";
+    entry.display_name_resolves_via_dns = false;
+    entry.cap7 = false;
+    entry.mesh_name = host;
+    entry.person = personId();
+    if (designOf) {
+      entry.design_of = designOf;
+      entry.canonical_hub = designOf;
+    }
+    return entry;
+  }
   if (azDoor) {
     entry.design_of = designOf;
     entry.canonical_hub = designOf;
     entry.internet_url = designOf;
+    entry.hub_site_internet_reachable = true;
     entry.internet_reachable = true;
+    entry.hub_site_public_icann = true;
     entry.public_icann = true;
+    entry.hub_site_resolves_to_hub = true;
     entry.resolves_to_hub = true;
+    entry.hub_site_honesty = "LIVE";
     entry.honesty = "LIVE";
     entry.anchored_by_live_nodes = true;
     entry.domain_anchor = "live-nodes";
@@ -636,7 +659,7 @@ export async function buildBridgeRegistry(claims, opts) {
   }
 
   const includeNamed = options.include_named_sites !== false;
-  const names = includeNamed ? await namedMeshSites(options.suffix || ".az") : {};
+  const names = includeNamed ? await namedMeshSites(options.suffix || ".aziel") : {};
   const claimedNames = {};
   for (const raw of records) {
     const claim = asClaim(raw);
@@ -666,8 +689,9 @@ export async function buildBridgeRegistry(claims, opts) {
       spec: SEMANTIC_BRIDGE_SPEC,
       public_icann: false,
       resolves_to_hub: !!options.resolve_to_hub,
-      az_domain_public_icann: true,
-      internet_reaches: "az-domains",
+      hub_site_public_icann: true,
+      hub_site_hosts: ["azieleliab.com", "azielcorpuslibrary.net", "godlock.uk", "hedidntjump.com"],
+      internet_reaches: "hub-websites",
       cap7_typed_on_icann_dns: false,
       factory_honesty: "names-plane",
       anchored_by_live_nodes: true,

@@ -23,7 +23,10 @@ def test_l0_public_path_stays_az_domains_and_cap7_cite() -> None:
     assert all(
         row["hub_site_public_icann"] is True
         and row["display_name_resolves_via_dns"] is False
-        and row["internet_reachable"] is True
+        and row["hub_site_internet_reachable"] is True
+        and row["hub_site_honesty"] == "LIVE"
+        and row.get("honesty") != "LIVE"
+        and row.get("internet_reachable") is not True
         for row in doors
     )
     roster = cap7_roster()
@@ -45,7 +48,15 @@ def test_sidenet_cite_is_not_icann_and_softwares_stay_frozen() -> None:
     assert law["layer"] == "P2"
     assert law["l0_public_path_changed"] is False
     assert law["l0"]["changed"] is False
-    assert law["l0"]["az_domains_public_icann"] is True
+    assert law["l0"]["hub_site_public_icann"] is True
+    assert law["l0"]["internet_reaches"] == "hub-websites"
+    assert "az_domains_public_icann" not in law["l0"]
+    assert law["l0"]["hub_site_hosts"] == [
+        "azieleliab.com",
+        "azielcorpuslibrary.net",
+        "godlock.uk",
+        "hedidntjump.com",
+    ]
     assert law["public_icann"] is False
     assert law["callable"] is False
     assert law["runs_aznet_engine"] is False
