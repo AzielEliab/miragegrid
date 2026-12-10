@@ -109,7 +109,7 @@ const shuffleBody = await shuffleRes.json();
 assert(shuffleRes.status === 200 && shuffleBody.factory_honesty === "names-plane", "shuffle envelope names-plane");
 const citeRes = await call("/cite.json");
 const citeBody = await citeRes.json();
-assert(citeRes.status === 200 && citeBody.factory_honesty === "names-plane", "cite.json names-plane");
+assert(citeRes.status === 200 && citeBody.factory_honesty === "names-plane" && citeBody.hosted_update === "names-plane" && citeBody.hosted_update !== "LIVE", "cite.json names-plane");
 const skillRes = await call("/v1/skill");
 const skillText = await skillRes.text();
 assert(skillRes.status === 200 && skillText.includes("resolves_to_hub false") && !skillText.includes("three decoys. LIVE"), "skill does not call the roster LIVE");
@@ -129,6 +129,14 @@ const openapiText = await openapiRes.text();
 for (const [label, text] of [["llms", llmsText], ["openapi", openapiText], ["skill", skillText], ["home", html], ["shuffle", JSON.stringify(shuffleBody)], ["cite", JSON.stringify(citeBody)]]) {
   assert(!azName.test(text), label + " emits a .az name");
   assert(!text.includes("Factory honesty is LIVE"), label + " factory honesty LIVE prose");
+}
+const azToken = /(?<![A-Za-z0-9])\.az(?![A-Za-z0-9])/i;
+const bridgeJson = await (await call("/bridge.json")).json();
+const v1Bridge = await (await call("/v1/bridge")).json();
+for (const [label, body] of [["bridge", brBody], ["bridge.json", bridgeJson], ["v1/bridge", v1Bridge], ["cite.json", citeBody], ["hub rows", azDomainRows()]]) {
+  const packed = JSON.stringify(body);
+  assert(!azToken.test(packed), label + " public door emits .az");
+  assert(!packed.includes("hash_linked"), label + " hash_linked");
 }
 
 const pingRes = await call("/v1/shuffle/ping", {
@@ -216,7 +224,8 @@ assert(updBody.hosted_update !== "LIVE" && updBody.resolves_to_hub === false, "u
 assert(updBody.channel_plane_is_vpn === false, "update not vpn");
 assert(updBody.second_door === false, "update no second door");
 assert(landA.public_shuffle_land_exec !== "LIVE", "land exec is not a LIVE stamp");
-assert(bridge.honesty.hosted_update === "names-plane" && bridge.hosted_update !== "LIVE" && bridge.hosted_mcp !== "LIVE", "bridge hosted fields names-plane");
+assert(bridge.honesty.hosted_update === "names-plane" && bridge.honesty.hosted_mcp === "names-plane" && bridge.hosted_mcp !== "LIVE", "bridge hosted fields names-plane");
+assert(azDomainRows().every((row) => row.no_rewrite_after_hub_down === true && !Object.keys(row).some((key) => key.startsWith("immut") || key === "hash_linked")), "hub no_rewrite stays true");
 assert(bridge.channel_plane_is_vpn === false, "bridge not vpn");
 
 const vpnLie = await ping({ node_id: "node-01", round_id: "r1", channel_plane_is_vpn: true });

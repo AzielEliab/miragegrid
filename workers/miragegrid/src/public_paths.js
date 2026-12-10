@@ -12,7 +12,7 @@ const FRAGGATE_MCP = RUNTIME + "/mcp";
 const ATTEST_SPEC = "MG-ATTEST-1.0";
 const PUBLIC_MCP_SPEC = "MG-PUBLIC-MCP-1.0";
 
-/** Operator hold: names-plane factory is active-use LIVE. No paid registrar; free register only at Node Gate front (not hosted). */
+/** Operator hold: names-plane cite. factory_honesty_live is false. No paid registrar; free register only at Node Gate front (not hosted). */
 export function cap7OperatorHold() {
   return {
     cap7_entity: "TBD",
@@ -36,7 +36,7 @@ export function cap7OperatorHold() {
   };
 }
 
-/** Honesty overlay for SHIP public paths — names-plane factory is active-use LIVE. Registrar, ICANN, and egress stay false. */
+/** Honesty overlay for SHIP public paths. factory_honesty is names-plane. Registrar, ICANN, and egress stay false. */
 export function publicPathCap7Honesty() {
   return {
     ...cap7OperatorHold(),
@@ -253,7 +253,7 @@ export function landPathNote() {
   };
 }
 
-/** Names-plane row on a public path. Factory is active-use LIVE. Not an ICANN publish. */
+/** Names-plane row on a public path. Factory cite is names-plane. Not an ICANN publish. */
 export function citeCap7PublicRow(row) {
   if (!row || typeof row !== "object" || Array.isArray(row)) return row;
   return {

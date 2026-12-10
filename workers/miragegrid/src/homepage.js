@@ -1,6 +1,6 @@
 /**
  * MirageGrid app homepage — Cap-7 mesh-only names plane.
- * Cap-7 is the .az duplication/shift layer. Internet reaches AZ domains only.
+ * Public index suffix is .aziel. Internet reaches the hub websites.
  * Author: Aziel Eliab only.
  */
 
@@ -52,7 +52,7 @@ export function citeDocument() {
       public_egress_ip: false,
     },
     second_door: false,
-    hosted_update: "LIVE",
+    hosted_update: "names-plane",
     live_app_worker: APP_HOST,
     live_download_worker: DOWNLOAD_HOST,
     historical_cf_1042: "closed-by-creating-worker-miragegrid",

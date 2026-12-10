@@ -37,7 +37,7 @@ curl -sS -A 'Mozilla/5.0' https://miragegrid.vibelock.workers.dev/v1/health
 
 | Path | Honesty |
 | --- | --- |
-| `GET /mcp` | Public cite map on this Worker. **Not** FragGate JSON-RPC exec (catalog stays on AZ runtime `/mcp`). Names-plane factory is active-use LIVE (`cap7_live`, `cap7_factory_live`, `factory_honesty_live`). Register stays **free-only** (no paid ICANN/.az). |
+| `GET /mcp` | Public cite map on this Worker. **Not** FragGate JSON-RPC exec (catalog stays on AZ runtime `/mcp`). Names-plane cite: `factory_honesty` is names-plane and `factory_honesty_live` is false. Register stays **free-only** (no paid ICANN registrar). |
 | `GET /land` `POST /land` | Cap-7 shuffle land cite (alias of `/v1/shuffle/land`). Mesh DNS factory names only; `public_shuffle_land_exec` false on this path. GET `prev`+`lockset` refuses. |
 | `GET /attest` `POST /attest` | Attest cite + syntactic `prev`/`lockset` check. ChainLock / zkattest SLOT (F1). |
 | `GET /` | App homepage (mesh-only shuffle + assign). Title states Cap-7 is not public DNS. |
@@ -51,7 +51,7 @@ curl -sS -A 'Mozilla/5.0' https://miragegrid.vibelock.workers.dev/v1/health
 | `POST /v1/shuffle/ping` | Node ping → land |
 | `GET /v1/shuffle/land?round_id=` | Cite land for a round (GET never plants) |
 | `POST /v1/shuffle/update` | Third hop: update via the landed Cap-7 site (GET 403) |
-| `GET /v1/cap7` | Seven factory sites: four hub mirrors, three decoys, honesty LIVE, not an ICANN registrar |
+| `GET /v1/cap7` | Seven factory sites: four design pairs, three decoys, honesty names-plane, not an ICANN registrar |
 | `GET /v1/planned` | geo-target, session-stick, egress-rotate. LIVE control plane. Not a public egress IP. Not a packet hop |
 | `POST /v1/egress/geo` `/v1/geo-target` | LIVE region label. `ip_exit: false` |
 | `POST /v1/session/sticky` `/v1/session-stick` `/v1/egress/sticky` | LIVE sticky mesh + Cap-7 land. Not a sticky public IP |

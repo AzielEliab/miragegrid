@@ -198,10 +198,37 @@ def test_outlast_honesty_is_names_plane_not_live() -> None:
 
 
 _PUBLIC_AZ_NAME = re.compile(r"(?i)(?<![A-Za-z0-9])(?:[A-Za-z0-9-]+\.)+az(?![A-Za-z0-9])")
+_PUBLIC_AZ_TOKEN = re.compile(r"(?i)(?<![A-Za-z0-9])\.az(?![A-Za-z0-9])")
+
+
+def _json_bits(value: Any) -> list[str]:
+    found: list[str] = []
+    if isinstance(value, str):
+        found.append(value)
+    elif isinstance(value, Mapping):
+        for key, item in value.items():
+            found.append(str(key))
+            found.extend(_json_bits(item))
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            found.extend(_json_bits(item))
+    return found
+
+
+def _assert_no_public_az(label: str, value: Any) -> None:
+    hits = [item for item in _json_bits(value) if _PUBLIC_AZ_TOKEN.search(item)]
+    assert hits == [], (label, hits[:4])
+    assert "hash_linked" not in _json_bits(value)
 
 
 def test_public_index_text_does_not_emit_az_names() -> None:
-    """Public index text uses .aziel. Cap-7 mesh records stay internal."""
+    """Public index text uses .aziel. Cap-7 mesh records stay internal.
+
+    /v1/mesh/az-generator is exempt: Aziel has not decided whether that
+    internal factory cite may keep the mesh suffix on a public endpoint.
+    """
+    from miragegrid.semantic_bridge import hosted_bridge_document, named_mesh_entry, NAMED_MESH_SITES
+
     paths = (
         ROOT / "SKILL.md",
         ROOT / "README.md",
@@ -213,14 +240,23 @@ def test_public_index_text_does_not_emit_az_names() -> None:
         found = _PUBLIC_AZ_NAME.findall(text)
         assert found == [], (path.name, found)
     for row in az_domain_rows():
+        assert row["no_rewrite_after_hub_down"] is True
         assert row["display_name"].endswith(".aziel")
-        assert _PUBLIC_AZ_NAME.search(row["display_name"]) is None
+        assert not any("hash_linked" in str(key) or str(key).startswith("immut") for key in row)
+        _assert_no_public_az("hub row", row)
         assert row["mirror_host"] in {
             "azieleliab.com",
             "azielcorpuslibrary.net",
             "godlock.uk",
             "hedidntjump.com",
         }
+    entry = named_mesh_entry(NAMED_MESH_SITES[0], suffix=".aziel")
+    assert entry["suffix_order"] == [".aziel", "pivot"]
+    assert "hash_linked" not in entry
+    assert not any(str(key).startswith("immut") for key in entry)
+    door = hosted_bridge_document()
+    assert door["suffix_order"] == [".aziel", "pivot"]
+    _assert_no_public_az("hosted bridge", door)
 
 
 def test_seven_different_factory_names_not_hubs() -> None:

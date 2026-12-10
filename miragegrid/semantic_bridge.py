@@ -200,7 +200,7 @@ def named_mesh_entry(site: Mapping[str, Any], *, suffix: str = AZ_TLD) -> dict[s
         "design": site["design"],
         "mesh_name": honest_mesh_name(label, suffix),
         "suffix": suffix if str(suffix).startswith(".") else "." + str(suffix),
-        "suffix_order": [AZ_TLD, AZIEL_TLD, "pivot"],
+        "suffix_order": [AZIEL_TLD, "pivot"],
         "name_may_change": True,
         "canonical_hub": site["canonical_hub"],
         "design_of": site["design_of"],

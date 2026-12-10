@@ -7,6 +7,8 @@ import {
   canonicalJson,
   designPackBody,
   hostedBridgeDocument,
+  namedMeshEntry,
+  NAMED_MESH_SITES,
   llmsTxt,
   aiTxt,
   robotsTxt,
@@ -171,6 +173,11 @@ assert(bridgeDoc.resolves_to_hub === false, "live resolves_to_hub");
 assert(bridgeDoc.claimed === 0, "live empty claims");
 assert(Array.isArray(bridgeDoc.slots) && bridgeDoc.slots.length === 0, "live empty slots");
 assert(!("www.survivalnetwork.az" in (bridgeDoc.names || {})), "live no invented first-flag https");
+assert(JSON.stringify(bridgeDoc.suffix_order) === JSON.stringify([".aziel", "pivot"]), "served suffix order");
+assert(bridgeDoc.names["azcorpus.aziel"].suffix_order.join() === ".aziel,pivot", "nested suffix order");
+const built = namedMeshEntry(NAMED_MESH_SITES[0], ".aziel", "ab".repeat(32));
+assert(built.suffix_order.join() === ".aziel,pivot", "entry suffix order");
+assert(!Object.keys(built).some((key) => key.startsWith("immut") || key === "hash_linked"), "entry builder stamps");
 assert(bridgeDoc.names["azcorpus.aziel"].status === "named-mesh-site", "live azcorpus");
 assert(bridgeDoc.names["azlibrary.aziel"].upload_auth === "token", "live azlibrary token");
 for (const row of Object.values(bridgeDoc.names)) {
@@ -180,6 +187,19 @@ for (const row of Object.values(bridgeDoc.names)) {
   assert(row.name_may_change === true, "live row name_may_change");
   assert(row.fifth_product === false, "live row not fifth");
 }
+const azToken = /(?<![A-Za-z0-9])\.az(?![A-Za-z0-9])/i;
+const bridgeJsonDoc = await (await hit("/bridge.json")).json();
+const citeDoor = await (await hit("/cite.json")).json();
+for (const [label, body] of [["bridge.json", bridgeJsonDoc], ["/v1/bridge", bridgeDoc], ["cite.json", citeDoor]]) {
+  const packed = JSON.stringify(body);
+  assert(!azToken.test(packed), label + " emits .az");
+  assert(!packed.includes("hash_linked"), label + " hash_linked");
+}
+// Pending Aziel's decision: /v1/mesh/az-generator may keep the internal Cap-7
+// mesh suffix and first_claim www.survivalnetwork.az. This scan exempts only that endpoint.
+const azgRes = await hit("/v1/mesh/az-generator");
+const azgBody = await azgRes.json();
+assert(azgRes.status === 200 && azgBody.first_claim === "www.survivalnetwork.az" && azgBody.suffix_order[0] === ".az", "az-generator left for Aziel");
 
 const packRes = await hit("/design-packs/azcorpus.json");
 assert(packRes.status === 200, "pack HTTP " + packRes.status);

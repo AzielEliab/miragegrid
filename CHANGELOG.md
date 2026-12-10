@@ -12,9 +12,13 @@ The four hub website rows stay as they are: `azieleliab.com`, `azielcorpuslibrar
 
 `packet_forwarding` stays false. Paid registrar stays held. Remain-OFF is untouched. Wording for the hub doors is tamper-evident and hash-linked.
 
+Superseded 2026-12-10: the sentence above is withdrawn. No hash is stored on hub rows. No rewrite key is issued.
+
 ## 2026-12-10
 
 Correction. The unreleased note above called hub doors tamper-evident and hash-linked. That overclaimed. No hash is computed or stored on those rows. No rewrite key is issued. The key `immutable_after_hub_down` stays so existing readers do not break. It is a legacy flag name.
+
+Superseded 2026-12-10: the hub-down key named in the sentence above is not emitted. Hub rows use `no_rewrite_after_hub_down`.
 
 Factory rows set `internet_door` to null, with `internet_door_note` saying the row is not an internet door. `public_internet_door` stays false. The hub URL is not copied onto the factory row.
 
