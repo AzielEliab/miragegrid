@@ -165,10 +165,12 @@ Public Plane-A hosts + the MirageGrid Worker are the AI-facing
 bridge. Internet reaches **AZ domains only**
 (AZ.AzielEliab.AZ, AZ.AzielCorpusLibrary.AZ, AZ.Godlock.AZ,
 AZ.HeDidntJump.AZ) via the four hub websites
-(`public_icann: true`, `resolves_to_hub: true`). Cap-7 is the auto
-`.az` duplication/shift layer (StaticLock + MirageGrid cloak + cap7-egress):
-four hub mirrors, three decoys, separate from per-node `.aziel` slots,
-factory honesty LIVE, not a public ICANN registrar, not typed on ICANN DNS.
+(`public_icann: true`, `resolves_to_hub: true`). Cap-7 is a mesh naming
+factory (StaticLock + MirageGrid cloak + cap7-egress): four hub design
+pairs, three decoys, separate from per-node `.aziel` slots. Factory site
+records return `resolves_to_hub: false` and do not stamp `LIVE` or a
+`.az` suffix. `design_pair_of` keeps the hub design relationship. Cap-7
+is not a public ICANN registrar and is not typed on ICANN DNS.
 Not a VPN. Not AZVPN. geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane and are not a public egress IP. Crawlers pull `/llms.txt`, `/ai.txt`,
 `/cite.json`, `/bridge.json`, `/v1/bridge`,
 `/design-packs/azcorpus.json`, `/design-packs/azlibrary.json`, and

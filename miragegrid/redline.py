@@ -2,8 +2,10 @@
 
 GET never enables radios or plants Cap-7 claims. AZ Generator is not
 externally callable. AZ domain doors are the public internet path
-(``public_icann: true``, ``resolves_to_hub: true``). Cap-7 is the
-``.az`` duplication/shift layer and is not typed on ICANN DNS.
+(``public_icann: true``, ``resolves_to_hub: true``). Cap-7 factory
+records do not inherit those flags: ``resolves_to_hub`` stays false,
+and a factory row does not stamp ``LIVE`` or a ``.az`` suffix. Cap-7
+is not typed on ICANN DNS.
 Public-door crypto is Cloudflare TLS only.
 FoldLock is cite-only. Lamb Lens + NO-FAN. No invented completeness.
 

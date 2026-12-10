@@ -87,18 +87,21 @@ cite-only.
 
 ### Cap-7 duplication, not a public ICANN type
 
-Cap-7 auto-generates `.az` mirrors of all 4 hubs and shifts them
-with StaticLock + MirageGrid cloak + cap7-egress. Exactly **4** factory
-names are hub mirrors. Exactly **3** are decoys. Those seven names are
-separate from per-node `.aziel` slots and are not a public ICANN registrar.
-Not a hosted VPN. Not AZVPN.
-Factory honesty is **LIVE**. Live nodes anchor the factory.
+Cap-7 is a mesh naming factory. Factory site records do not stamp a
+public `.az` suffix and do not claim `resolves_to_hub`. `design_pair_of`
+keeps the hub design relationship for the four design pairs and is null
+for decoys. The roster shifts with StaticLock + MirageGrid cloak +
+cap7-egress. Exactly **4** factory names are hub design pairs. Exactly
+**3** are decoys. Those seven names are separate from per-node `.aziel`
+slots and are not a public ICANN registrar. Not a hosted VPN. Not AZVPN.
+A factory site record does not carry a `LIVE` stamp. Live nodes anchor
+the factory.
 
 Cap-7 is **not** publicly typed on ICANN DNS. Standard internet reaches
 **AZ domains only** (AZ.AzielEliab.AZ, AZ.AzielCorpusLibrary.AZ,
 AZ.Godlock.AZ, AZ.HeDidntJump.AZ) via the four hub websites. Those
 doors shuffle once, mirror the hubs while up, stand alone, and stay
-immutable after the hubs die.
+tamper-evident after the hubs die (hash-linked; no rewrite key).
 
 ### Access (AZnet + AZ Browser)
 

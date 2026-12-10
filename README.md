@@ -24,7 +24,7 @@ The console is at http://127.0.0.1:8080 (this computer only).
 `miragegrid doctor` checks the install. `miragegrid --help` lists commands.
 People get short text. Machines use `--json`.
 
-Cap-7 is the mesh DNS factory: four hub mirrors and three decoys, separate from per-node `.aziel` slots. It keeps those names on the mesh. It is not a public ICANN registrar.
+Cap-7 is the mesh DNS factory: four hub design pairs and three decoys, separate from per-node `.aziel` slots. Factory site records return `resolves_to_hub: false` and do not stamp `LIVE` or a `.az` suffix. `design_pair_of` keeps the hub design relationship. It keeps those names on the mesh. It is not a public ICANN registrar.
 
 MirageGrid is not a VPN, not an anonymity network, and not the AZVPN Softwares product. Hosted packet forwarding is false. geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane (region label, sticky mesh, land rotate). They are not a public egress IP and not a Cloudflare geo-exit pool.
 

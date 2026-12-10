@@ -273,8 +273,6 @@ export function citeCap7PublicRow(row) {
     cap7_hosted_endpoints: "cite",
     cap7_hosted_endpoints_plane: "names-plane",
     cap7_hosted_endpoints_means: "public-path cite; control-plane names only; not a public ICANN or DNS publish",
-    factory_honesty: "LIVE",
-    factory_honesty_live: true,
     factory_honesty_plane: "names-plane",
     factory_honesty_means: "names-plane active use; not a public ICANN or DNS publish",
     honesty_public: "cite",
