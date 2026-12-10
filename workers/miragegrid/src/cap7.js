@@ -27,10 +27,10 @@ export const HUB_GODLOCK = "https://godlock.uk/";
 export const HUB_HDJ = "https://hedidntjump.com/";
 
 export const AZ_DOMAIN_DROP_INS = Object.freeze([
-  { display_name: "AZ.AzielEliab.AZ", mirror_host: "azieleliab.com", canonical_hub: HUB_AE },
-  { display_name: "AZ.AzielCorpusLibrary.AZ", mirror_host: "azielcorpuslibrary.net", canonical_hub: HUB_CORPUS },
-  { display_name: "AZ.Godlock.AZ", mirror_host: "godlock.uk", canonical_hub: HUB_GODLOCK },
-  { display_name: "AZ.HeDidntJump.AZ", mirror_host: "hedidntjump.com", canonical_hub: HUB_HDJ },
+  { display_name: "AZ.AzielEliab.aziel", mirror_host: "azieleliab.com", canonical_hub: HUB_AE },
+  { display_name: "AZ.AzielCorpusLibrary.aziel", mirror_host: "azielcorpuslibrary.net", canonical_hub: HUB_CORPUS },
+  { display_name: "AZ.Godlock.aziel", mirror_host: "godlock.uk", canonical_hub: HUB_GODLOCK },
+  { display_name: "AZ.HeDidntJump.aziel", mirror_host: "hedidntjump.com", canonical_hub: HUB_HDJ },
 ]);
 export const REAL_HUB_DUPLICATIONS = Object.freeze(["azgrid", "azcloak", "azvault", "azshift"]);
 export const FALSE_SITES = Object.freeze(["azbooth", "azflag", "azstandby"]);
@@ -92,7 +92,7 @@ export function azDomainRows() {
     pool: 4,
     mirrors_while_up: true,
     stands_alone: true,
-    immutable_after_hub_down: true,
+    no_rewrite_after_hub_down: true,
     anchored_by_live_nodes: true,
     domain_anchor: "live-nodes",
     softwares_tab: false,
@@ -335,7 +335,8 @@ export function cap7ShuffleDict() {
     access: { aznet: true, azbrowser: true, merge: false, naked_public_dns: false },
     app_worker: appWorker(),
     download_worker: downloadWorker(),
-    first_flag: FIRST_FLAG,
+    first_flag: "www.survivalnetwork.aziel",
+    public_index_suffix: ".aziel",
     invented_first_flag_https: false,
     canonical_hubs: [HUB_AE, HUB_CORPUS, HUB_GODLOCK, HUB_HDJ],
     named_mesh_designs: ["azcorpus", "azlibrary"],
@@ -394,7 +395,8 @@ export function hostedBridgeDoors() {
       cap7: APP_HOST + "/v1/cap7",
       fraggate_catalog_mcp: RUNTIME + "/mcp",
     },
-    first_flag: FIRST_FLAG,
+    first_flag: "www.survivalnetwork.aziel",
+    public_index_suffix: ".aziel",
     invented_first_flag_https: false,
     honesty: {
       app_worker: "LIVE",
@@ -402,7 +404,7 @@ export function hostedBridgeDoors() {
       factory: "names-plane",
       az_domains: "LIVE",
       cap7_icann_dns: false,
-      hosted_endpoints: "LIVE",
+      hosted_endpoints: "names-plane",
       hosted_endpoints_plane: "names-plane",
       cap7_hosted_endpoints: "live",
       cap7_hosted_endpoints_plane: "names-plane",
@@ -410,9 +412,9 @@ export function hostedBridgeDoors() {
       factory_plane: "names-plane",
       icann_dns_publish: false,
       public_icann: false,
-      hosted_update: "LIVE",
-      hosted_mcp: "LIVE",
-      public_shuffle_land_exec: "LIVE",
+      hosted_update: "names-plane",
+      hosted_mcp: "names-plane",
+      public_shuffle_land_exec: "names-plane",
       anchored_by_live_nodes: true,
       channel_plane_is_vpn: false,
       hosted_vpn: false,

@@ -28,11 +28,11 @@ export function cap7OperatorHold() {
     cap7_registrar_live: false,
     cap7_live: true,
     cap7_factory_live: true,
-    factory_honesty_live: true,
+    factory_honesty_live: false,
     cap7_names_only: true,
     cap7_names_are_not_icann: true,
     note:
-      "Cap-7 names-plane factory is active-use LIVE. It is a mesh DNS factory (Node Gate claim/plant at the front), not an ICANN or paid .az registrar. No domain spend on this Worker. Names are coordination labels only. Active use on the names plane is not ICANN DNS and is not a public egress.",
+      "Cap-7 names-plane factory cite is names-plane, not an ICANN publish. It is a mesh DNS factory (Node Gate claim/plant at the front), not an ICANN registrar. No domain spend on this Worker. Names are coordination labels only. The public index suffix is .aziel. Active use on the names plane is not ICANN DNS and is not a public egress.",
   };
 }
 
@@ -45,7 +45,7 @@ export function publicPathCap7Honesty() {
     typed_on_icann_dns: false,
     cap7_typed_on_icann_dns: false,
     factory_honesty: "names-plane",
-    factory_honesty_live: true,
+    factory_honesty_live: false,
     factory_honesty_plane: "names-plane",
     factory_honesty_means: "names-plane active use; not a public ICANN or DNS publish",
     cap7_hosted_endpoints: "cite",

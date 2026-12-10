@@ -271,8 +271,9 @@ def semantic_bridge_dict() -> dict[str, Any]:
         "no_lie": True,
         "no_rewrite": True,
         "no_fan": "NO-FAN-1.0",
-        "first_flag": FIRST_CLAIM_NAME,
-        "suffix_order": [AZ_TLD, AZIEL_TLD, "pivot"],
+        "first_flag": "www.survivalnetwork.aziel",
+        "suffix_order": [AZIEL_TLD, "pivot"],
+        "public_index_suffix": AZIEL_TLD,
         "public_host_pair": PUBLIC_HOST_PAIR,
         "preferred_public_pair": list(PREFERRED_PUBLIC_PAIR),
         "cap": CAP_7,
@@ -392,8 +393,9 @@ def cap7_bridge_cite() -> dict[str, Any]:
     factory = cap7_shuffle_dict()
     return {
         "spec": SEMANTIC_BRIDGE_SPEC,
-        "first_flag": FIRST_CLAIM_NAME,
-        "suffix_order": [AZ_TLD, AZIEL_TLD, "pivot"],
+        "first_flag": "www.survivalnetwork.aziel",
+        "suffix_order": [AZIEL_TLD, "pivot"],
+        "public_index_suffix": AZIEL_TLD,
         "public_host_pair": PUBLIC_HOST_PAIR,
         "preferred_public_pair": list(PREFERRED_PUBLIC_PAIR),
         "public_icann": False,
@@ -732,7 +734,7 @@ def _entry_from_claim(claim: Mapping[str, Any]) -> dict[str, Any]:
         entry["domain_anchor"] = "live-nodes"
         entry["shuffle_once"] = True
         entry["stands_alone"] = True
-        entry["immutable_after_hub_down"] = True
+        entry["no_rewrite_after_hub_down"] = True
         entry["mirrors_while_up"] = True
         entry["cap7"] = False
         entry["icann_registrar_purchase"] = False
@@ -844,8 +846,9 @@ def build_bridge_registry(
             "public_host_pair": PUBLIC_HOST_PAIR,
             "preferred_public_pair": list(PREFERRED_PUBLIC_PAIR),
             "invented_first_flag_https": False,
-            "first_flag": FIRST_CLAIM_NAME,
-            "suffix_order": [AZ_TLD, AZIEL_TLD, "pivot"],
+            "first_flag": "www.survivalnetwork.aziel",
+            "suffix_order": [AZIEL_TLD, "pivot"],
+            "public_index_suffix": AZIEL_TLD,
             "canonical_hubs": [dict(row) for row in CANONICAL_HUBS],
             "design_catalog": [dict(row) for row in CANONICAL_HUBS],
             "named_mesh_sites": [dict(row) for row in NAMED_MESH_SITES],
@@ -878,5 +881,5 @@ def hosted_bridge_document() -> dict[str, Any]:
     out["slots"] = []
     out["claimed"] = 0
     out["invented_first_flag_https"] = False
-    out["names"] = named_mesh_sites()
+    out["names"] = named_mesh_sites(suffix=".aziel")
     return out

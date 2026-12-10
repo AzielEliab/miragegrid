@@ -296,7 +296,7 @@ export function llmsTxt() {
     "This file describes the named app Worker at " + canonical("/") + ".",
     "Cap-7 is a mesh DNS factory: four hub mirrors and three decoys, separate from per-node .aziel slots.",
     "Shift stack: StaticLock + MirageGrid cloak + cap7-egress.",
-    "Factory honesty is LIVE on the names plane (control-plane coordination). That LIVE is mesh-only. It is not an ICANN DNS publish and not a public DNS publish.",
+    "Factory cite honesty is names-plane. It is not an ICANN DNS publish and not a public DNS publish. The public index suffix is .aziel.",
     "public_icann: false",
     "public_icann_registrar: false",
     "typed_on_icann_dns: false",

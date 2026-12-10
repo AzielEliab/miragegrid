@@ -19,3 +19,5 @@ Correction. The unreleased note above called hub doors tamper-evident and hash-l
 Factory rows set `internet_door` to null, with `internet_door_note` saying the row is not an internet door. `public_internet_door` stays false. The hub URL is not copied onto the factory row.
 
 Served factory cite code is `CAP7-FACTORY-CITE`. Names-plane envelopes on `/land`, `/mcp`, `/attest`, `/bridge`, `/v1/shuffle`, and `/cite.json` use `factory_honesty: names-plane`.
+
+2026-12-10, later: the retracted hash-linked sentence in the unreleased paragraph stays as written. This line points at the correction above. Hub rows now use `no_rewrite_after_hub_down` and do not emit `immutable_*`. `outlast_honesty` `factory_honesty` is `names-plane` on `/v1/health` and `/v1/doctor`. The public index suffix is `.aziel`. Cap-7 mesh records stay on the internal mesh suffix and are not ICANN DNS.

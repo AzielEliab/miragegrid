@@ -39,7 +39,7 @@ assert(bridge.real_duplication_count === 4, "four real");
 assert(bridge.radio_phy === false, "no radio");
 assert(bridge.az_domains.length === 4, "four az doors");
 assert(bridge.az_domains.every((row) => row.public_icann === true && row.internet_reachable === true), "az doors public");
-const hubNames = ["AZ.AzielEliab.AZ", "AZ.AzielCorpusLibrary.AZ", "AZ.Godlock.AZ", "AZ.HeDidntJump.AZ"];
+const hubNames = ["AZ.AzielEliab.aziel", "AZ.AzielCorpusLibrary.aziel", "AZ.Godlock.aziel", "AZ.HeDidntJump.aziel"];
 assert(JSON.stringify(azDomainRows().map((row) => row.display_name)) === JSON.stringify(hubNames), "js hub display names");
 assert(JSON.stringify(bridge.az_domains.map((row) => row.display_name)) === JSON.stringify(hubNames), "bridge hub display names");
 const aznet = aznetCite("azvault");
@@ -113,6 +113,23 @@ assert(citeRes.status === 200 && citeBody.factory_honesty === "names-plane", "ci
 const skillRes = await call("/v1/skill");
 const skillText = await skillRes.text();
 assert(skillRes.status === 200 && skillText.includes("resolves_to_hub false") && !skillText.includes("three decoys. LIVE"), "skill does not call the roster LIVE");
+const azName = /(?:^|[^A-Za-z0-9])(?:[A-Za-z0-9-]+\.)+az(?![A-Za-z0-9])/i;
+assert(shuffleBody.hosted_update !== "LIVE" && shuffleBody.hosted_mcp !== "LIVE" && shuffleBody.hosted_endpoints !== "LIVE", "shuffle hosted fields not LIVE");
+const cap7Res = await call("/v1/cap7");
+const cap7Body = await cap7Res.json();
+assert(cap7Res.status === 200 && cap7Body.factory_honesty === "names-plane" && cap7Body.factory_honesty !== "LIVE", "cap7 roster factory honesty");
+assert(cap7Body.sites.every((row) => row.internet_door == null && !Object.keys(row).some((key) => key.startsWith("immutable"))), "cap7 rows have no immutable key");
+const doctorRes = await call("/v1/doctor");
+const doctorBody = await doctorRes.json();
+assert(doctorRes.status === 200 && doctorBody.factory_honesty === "names-plane" && doctorBody.factory_honesty !== "LIVE", "doctor factory honesty");
+const llmsRes = await call("/llms.txt");
+const llmsText = await llmsRes.text();
+const openapiRes = await call("/openapi.json");
+const openapiText = await openapiRes.text();
+for (const [label, text] of [["llms", llmsText], ["openapi", openapiText], ["skill", skillText], ["home", html], ["shuffle", JSON.stringify(shuffleBody)], ["cite", JSON.stringify(citeBody)]]) {
+  assert(!azName.test(text), label + " emits a .az name");
+  assert(!text.includes("Factory honesty is LIVE"), label + " factory honesty LIVE prose");
+}
 
 const pingRes = await call("/v1/shuffle/ping", {
   method: "POST",
@@ -180,10 +197,10 @@ assert(stamped.enabled === true, "enabled status preserved");
 assert(stamped.channel_plane_is_vpn === false, "overlay not vpn");
 assert(stamped.second_door === false, "overlay no second door");
 assert(stamped.open_proxy === false, "overlay no open proxy");
-assert(stamped.hosted_endpoints === "LIVE", "overlay hosted endpoints live");
-assert(stamped.factory_honesty === "LIVE", "overlay factory live");
+assert(stamped.hosted_endpoints === "names-plane" && stamped.hosted_update === "names-plane" && stamped.hosted_mcp === "names-plane", "overlay hosted fields names-plane");
+assert(stamped.factory_honesty === "names-plane" && stamped.factory_honesty !== "LIVE", "overlay factory names-plane");
 assert(stamped.factory_honesty_plane === "names-plane", "factory live is names plane");
-assert(stamped.cap7_hosted_endpoints === "live" && stamped.public_icann === false && stamped.icann_dns_publish === false, "hosted endpoints live is not icann");
+assert(stamped.cap7_hosted_endpoints === "names-plane" && stamped.public_icann === false && stamped.icann_dns_publish === false, "hosted endpoints names-plane is not icann");
 assert(stamped.mesh_node_live === true && stamped.alt_internet === true && stamped.packet_path === true, "qnm flags on");
 assert(stamped.alt_internet_live === true && stamped.packet_path_live === true, "qnm live flags");
 assert(stamped.cap7_public_icann === false && stamped.cap7_public_egress === false && stamped.packet_forwarding === false, "cap7 icann egress stay false");
@@ -199,7 +216,7 @@ assert(updBody.hosted_update !== "LIVE" && updBody.resolves_to_hub === false, "u
 assert(updBody.channel_plane_is_vpn === false, "update not vpn");
 assert(updBody.second_door === false, "update no second door");
 assert(landA.public_shuffle_land_exec !== "LIVE", "land exec is not a LIVE stamp");
-assert(bridge.honesty.hosted_update === "LIVE", "bridge hosted update live");
+assert(bridge.honesty.hosted_update === "names-plane" && bridge.hosted_update !== "LIVE" && bridge.hosted_mcp !== "LIVE", "bridge hosted fields names-plane");
 assert(bridge.channel_plane_is_vpn === false, "bridge not vpn");
 
 const vpnLie = await ping({ node_id: "node-01", round_id: "r1", channel_plane_is_vpn: true });
@@ -558,7 +575,7 @@ assert(!healthLiveBody.planned.fraggate_stubs.includes("geo-target"), "geo not s
 assert(healthLiveBody.cap7_control_plane.geo_target === true && healthLiveBody.cap7_control_plane.session_stick === true && healthLiveBody.cap7_control_plane.egress_rotate === true, "health trio");
 assert(healthLiveBody.cap7_control_plane.live === true && healthLiveBody.cap7_control_plane.public_icann === false, "pre-existing control plane live");
 assert(healthLiveBody.public_icann === false && healthLiveBody.packet_forwarding === false && healthLiveBody.azvpn === false, "health locks");
-assert(healthLiveBody.cap7_live === true && healthLiveBody.cap7_factory_live === true && healthLiveBody.factory_honesty_live === true, "health names-plane factory live");
+assert(healthLiveBody.cap7_live === true && healthLiveBody.cap7_factory_live === true && healthLiveBody.factory_honesty === "names-plane" && healthLiveBody.factory_honesty_live !== true, "health factory honesty names-plane");
 assert(healthLiveBody.cap7_registrar_live === false && healthLiveBody.paid_registrar === false && healthLiveBody.public_icann === false, "health registrar icann stay false");
 assert(healthLiveBody.cap7_names_only === true && healthLiveBody.cap7_names_are_not_icann === true && healthLiveBody.cap7_is_mesh_dns_factory === true, "health names only not icann");
 assert(healthLiveBody.public_egress_ip === false && healthLiveBody.packet_forwarding === false, "health no public egress");
@@ -578,7 +595,7 @@ const healthStamped = await healthStampedRes.json();
 assert(healthStampedRes.status === 200 && healthStamped.tip === probeSha && healthStamped.git_sha === probeSha, "health tip from GIT_SHA");
 assert(healthStamped.git_sha_source === "deploy_var" && healthStamped.git_sha_tracks_deployed_tip === true, "health deploy_var");
 assert(healthStamped.version_id === probeVersion && healthStamped.version_id_source === "cf_version_metadata", "health version metadata");
-assert(healthStamped.cap7_live === true && healthStamped.cap7_factory_live === true && healthStamped.factory_honesty_live === true, "stamped health names-plane live");
+assert(healthStamped.cap7_live === true && healthStamped.cap7_factory_live === true && healthStamped.factory_honesty === "names-plane" && healthStamped.factory_honesty_live !== true, "stamped health names-plane");
 assert(healthStamped.public_icann === false && healthStamped.paid_registrar === false && healthStamped.cap7_registrar_live === false, "stamped health not icann registrar");
 const bogus = await worker.fetch(
   new Request("https://miragegrid.vibelock.workers.dev/v1/health", { headers: { "user-agent": "Mozilla/5.0" } }),
@@ -611,7 +628,7 @@ assert(mcpBody.code === "MG-PUBLIC-MCP-CITE", "mcp code " + mcpBody.code);
 assert(mcpBody.is_live_door === false && mcpBody.second_door === false, "mcp not exec door");
 assert(mcpBody.cap7_entity === "TBD" && mcpBody.domain_purchase === "held", "mcp operator hold");
 assert(mcpBody.register_policy === "free-only" && mcpBody.paid_registrar === false, "mcp free only");
-assert(mcpBody.cap7_live === true && mcpBody.cap7_factory_live === true && mcpBody.factory_honesty_live === true, "mcp names-plane factory live");
+assert(mcpBody.cap7_live === true && mcpBody.cap7_factory_live === true && mcpBody.factory_honesty_live !== true, "mcp factory honesty live flag off");
 assert(mcpBody.factory_honesty === "names-plane" && mcpBody.factory_honesty_plane === "names-plane", "mcp factory honesty plane");
 assert(mcpBody.cap7_names_only === true && mcpBody.cap7_names_are_not_icann === true && mcpBody.cap7_is_mesh_dns_factory === true, "mcp names are not icann");
 assert(mcpBody.hosted_mcp === "cite" && mcpBody.hosted_mcp_live === false, "mcp cite not exec");
@@ -627,7 +644,7 @@ const landPub = await call("/land?round_id=ship-round&node_id=node-01");
 assert(landPub.status === 200, "land public");
 const landPubBody = await landPub.json();
 assert(landPubBody.code === "CAP7-LAND" && landPubBody.public_path === "/land", "land public path");
-assert(landPubBody.cap7_live === true && landPubBody.cap7_factory_live === true && landPubBody.factory_honesty_live === true, "land names-plane factory live");
+assert(landPubBody.cap7_live === true && landPubBody.cap7_factory_live === true && landPubBody.factory_honesty_live !== true, "land factory honesty live flag off");
 assert(landPubBody.public_shuffle_land_exec === false && landPubBody.cap7_registrar_live === false, "land exec and registrar stay false");
 assert(landPubBody.register_policy === "free-only" && landPubBody.paid_registrar === false, "land free only");
 assert(landPubBody.factory_honesty === "names-plane" && landPubBody.factory_honesty_plane === "names-plane", "land factory honesty plane");

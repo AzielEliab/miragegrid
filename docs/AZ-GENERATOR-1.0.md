@@ -102,8 +102,7 @@ Cap-7 is **not** publicly typed on ICANN DNS. Standard internet reaches
 AZ.Godlock.AZ, AZ.HeDidntJump.AZ) via the four hub websites. Those
 doors shuffle once, mirror the hubs while up, and stand alone.
 No rewrite key is issued after the hubs die. The row key
-`immutable_after_hub_down` stays so existing readers do not break.
-It is a legacy flag name. No hash is stored on the row.
+The row key is `no_rewrite_after_hub_down`. No hash is stored on the row.
 
 ### Access (AZnet + AZ Browser)
 
@@ -238,7 +237,7 @@ hedidntjump.com) remain named public hosts. They are **not** Node Gate.
 - Calling the generator from outside / Worker POST run-generator
 - Faking an ICANN registrar purchase of a ccTLD
 - Claiming Cap-7 is publicly typed on ICANN DNS
-- Hosting a factory count other than 4 real hub duplications and 3 false sites
+- Hosting a factory count other than 4 design pairs and 3 decoys
 - Merging AZnet / AZ Browser / generator into one product
 - Naked public DNS as the access story for Cap-7 names
 - Calling the AZ domain doors a Cap-7 product (internet reaches AZ domains via hub HTTPS; see [SEMANTIC-BRIDGE-1.0](SEMANTIC-BRIDGE-1.0.md))

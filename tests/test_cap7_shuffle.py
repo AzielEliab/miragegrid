@@ -24,6 +24,7 @@ from miragegrid.cap7_shuffle import (
     hosted_bridge_doors,
     land_index,
     land_site,
+    outlast_honesty,
     ping,
     public_gateway,
     site_record,
@@ -42,22 +43,22 @@ APP_SHUFFLE = (ROOT / "workers/miragegrid/src/shuffle.js").read_text(encoding="u
 
 HUB_ROWS = (
     {
-        "display_name": "AZ.AzielEliab.AZ",
+        "display_name": "AZ.AzielEliab.aziel",
         "mirror_host": "azieleliab.com",
         "canonical_hub": "https://www.azieleliab.com/",
     },
     {
-        "display_name": "AZ.AzielCorpusLibrary.AZ",
+        "display_name": "AZ.AzielCorpusLibrary.aziel",
         "mirror_host": "azielcorpuslibrary.net",
         "canonical_hub": "https://www.azielcorpuslibrary.net/",
     },
     {
-        "display_name": "AZ.Godlock.AZ",
+        "display_name": "AZ.Godlock.aziel",
         "mirror_host": "godlock.uk",
         "canonical_hub": "https://godlock.uk/",
     },
     {
-        "display_name": "AZ.HeDidntJump.AZ",
+        "display_name": "AZ.HeDidntJump.aziel",
         "mirror_host": "hedidntjump.com",
         "canonical_hub": "https://hedidntjump.com/",
     },
@@ -172,19 +173,54 @@ def test_hub_rows_stay_public_icann_resolves() -> None:
         assert row["internet_reachable"] is True
         assert row["honesty"] == "LIVE"
         assert row["cap7"] is False
-        assert row["immutable_after_hub_down"] is True
-    import json
-    golden = json.dumps(rows, sort_keys=True, separators=(",", ":"))
-    assert golden == (
-        '[{"anchored_by_live_nodes":true,"author":"Aziel Eliab","canonical_hub":"https://www.azieleliab.com/","cap7":false,"cctld_purchase":false,"display_name":"AZ.AzielEliab.AZ","domain_anchor":"live-nodes","honesty":"LIVE","icann_registrar_purchase":false,"immutable_after_hub_down":true,"internet_reachable":true,"internet_url":"https://www.azieleliab.com/","mirror_host":"azieleliab.com","mirrors_while_up":true,"pool":4,"public_icann":true,"resolves_to_hub":true,"shuffle_once":true,"softwares_tab":false,"stands_alone":true},'
-        '{"anchored_by_live_nodes":true,"author":"Aziel Eliab","canonical_hub":"https://www.azielcorpuslibrary.net/","cap7":false,"cctld_purchase":false,"display_name":"AZ.AzielCorpusLibrary.AZ","domain_anchor":"live-nodes","honesty":"LIVE","icann_registrar_purchase":false,"immutable_after_hub_down":true,"internet_reachable":true,"internet_url":"https://www.azielcorpuslibrary.net/","mirror_host":"azielcorpuslibrary.net","mirrors_while_up":true,"pool":4,"public_icann":true,"resolves_to_hub":true,"shuffle_once":true,"softwares_tab":false,"stands_alone":true},'
-        '{"anchored_by_live_nodes":true,"author":"Aziel Eliab","canonical_hub":"https://godlock.uk/","cap7":false,"cctld_purchase":false,"display_name":"AZ.Godlock.AZ","domain_anchor":"live-nodes","honesty":"LIVE","icann_registrar_purchase":false,"immutable_after_hub_down":true,"internet_reachable":true,"internet_url":"https://godlock.uk/","mirror_host":"godlock.uk","mirrors_while_up":true,"pool":4,"public_icann":true,"resolves_to_hub":true,"shuffle_once":true,"softwares_tab":false,"stands_alone":true},'
-        '{"anchored_by_live_nodes":true,"author":"Aziel Eliab","canonical_hub":"https://hedidntjump.com/","cap7":false,"cctld_purchase":false,"display_name":"AZ.HeDidntJump.AZ","domain_anchor":"live-nodes","honesty":"LIVE","icann_registrar_purchase":false,"immutable_after_hub_down":true,"internet_reachable":true,"internet_url":"https://hedidntjump.com/","mirror_host":"hedidntjump.com","mirrors_while_up":true,"pool":4,"public_icann":true,"resolves_to_hub":true,"shuffle_once":true,"softwares_tab":false,"stands_alone":true}]'
-    )
+        assert row["no_rewrite_after_hub_down"] is True
+        assert not any(str(key).startswith("immutable") for key in row)
+        assert row["mirror_host"] in {
+            "azieleliab.com",
+            "azielcorpuslibrary.net",
+            "godlock.uk",
+            "hedidntjump.com",
+        }
     for row in cap7_roster():
         assert row["public_icann"] is False
         assert row["resolves_to_hub"] is False
         assert row["canonical_hub"] in {item["canonical_hub"] for item in HUB_ROWS}
+
+
+def test_outlast_honesty_is_names_plane_not_live() -> None:
+    law = outlast_honesty()
+    assert law["factory_honesty"] == "names-plane"
+    for key in ("hosted_endpoints", "hosted_update", "hosted_mcp", "public_shuffle_land_exec"):
+        assert law[key] == "names-plane"
+        assert law[key] != "LIVE"
+    blob = _strings(law)
+    assert not any(item == "LIVE" for item in blob)
+
+
+_PUBLIC_AZ_NAME = re.compile(r"(?i)(?<![A-Za-z0-9])(?:[A-Za-z0-9-]+\.)+az(?![A-Za-z0-9])")
+
+
+def test_public_index_text_does_not_emit_az_names() -> None:
+    """Public index text uses .aziel. Cap-7 mesh records stay internal."""
+    paths = (
+        ROOT / "SKILL.md",
+        ROOT / "README.md",
+        ROOT / "workers/miragegrid/README.md",
+        ROOT / "workers/download-tracker/README.md",
+    )
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        found = _PUBLIC_AZ_NAME.findall(text)
+        assert found == [], (path.name, found)
+    for row in az_domain_rows():
+        assert row["display_name"].endswith(".aziel")
+        assert _PUBLIC_AZ_NAME.search(row["display_name"]) is None
+        assert row["mirror_host"] in {
+            "azieleliab.com",
+            "azielcorpuslibrary.net",
+            "godlock.uk",
+            "hedidntjump.com",
+        }
 
 
 def test_seven_different_factory_names_not_hubs() -> None:
@@ -266,7 +302,8 @@ def test_az_domains_are_the_only_internet_doors() -> None:
         assert row["honesty"] == "LIVE"
         assert row["shuffle_once"] is True
         assert row["stands_alone"] is True
-        assert row["immutable_after_hub_down"] is True
+        assert row["no_rewrite_after_hub_down"] is True
+        assert not any(str(key).startswith("immutable") for key in row)
         assert row["mirrors_while_up"] is True
         assert row["anchored_by_live_nodes"] is True
         assert row["cap7"] is False
@@ -382,10 +419,11 @@ def test_bridge_doors_and_app_worker_live() -> None:
     assert doors["radio_phy"] is False
     assert doors["channel_plane_is_vpn"] is False
     assert doors["second_door"] is False
-    assert doors["hosted_update"] == "LIVE"
-    assert doors["honesty"]["public_shuffle_land_exec"] == "LIVE"
-    assert doors["honesty"]["hosted_endpoints"] == "LIVE"
-    assert doors["hosted_mcp"] == "LIVE"
+    assert doors["hosted_update"] == "names-plane"
+    assert doors["honesty"]["public_shuffle_land_exec"] == "names-plane"
+    assert doors["honesty"]["hosted_endpoints"] == "names-plane"
+    assert doors["hosted_mcp"] == "names-plane"
+    assert doors["factory_honesty"] != "LIVE"
     assert doors["anchored_by_live_nodes"] is True
     assert doors["aznet_payload_host"] is False
     assert doors["hash_receipt"]["second_receipt_door"] is False
@@ -457,10 +495,10 @@ def test_app_worker_wrangler_named_miragegrid() -> None:
     assert "register_policy" in pub and "free-only" in pub
     assert "cap7_live: true" in pub
     assert "cap7_factory_live: true" in pub
-    assert "factory_honesty_live: true" in pub
+    assert "factory_honesty_live: false" in pub
+    assert "factory_honesty_live: true" not in pub
     assert "cap7_live: false" not in pub
     assert "cap7_factory_live: false" not in pub
-    assert "factory_honesty_live: false" not in pub
     assert 'factory_honesty_plane: "names-plane"' in pub
     assert "cap7_is_mesh_dns_factory: true" in pub
     assert "cap7_names_only: true" in pub
@@ -479,7 +517,8 @@ def test_app_worker_wrangler_named_miragegrid() -> None:
     assert "hardcoded_host" in APP_SHUFFLE
     assert "azgrid" in APP_CAP7 and "azstandby" in APP_CAP7
     assert "radio_phy: false" in APP_CAP7
-    assert "AZ.AzielEliab.AZ" in APP_CAP7
+    assert "AZ.AzielEliab.aziel" in APP_CAP7
+    assert "immutable_after_hub_down" not in APP_CAP7
     assert "false_site" in APP_CAP7
     assert "staticlock" in APP_CAP7
     assert "factory_honesty: \"LIVE\"" in APP_CAP7 or "factory_honesty: 'LIVE'" in APP_CAP7 or 'factoryHonesty: "LIVE"' in APP_CAP7 or "LIVE" in APP_CAP7

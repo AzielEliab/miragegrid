@@ -60,8 +60,9 @@ def test_law_stamp_public_icann_false_and_person() -> None:
     assert law["public_icann"] is False
     assert law["resolves_to_hub"] is False
     assert law["name_may_change"] is True
-    assert law["first_flag"] == FIRST_CLAIM_NAME
-    assert law["suffix_order"] == [".az", ".aziel", "pivot"]
+    assert law["first_flag"] == "www.survivalnetwork.aziel"
+    assert law["public_index_suffix"] == ".aziel"
+    assert law["suffix_order"] == [".aziel", "pivot"]
     assert law["public_host_pair"] == PUBLIC_HOST_PAIR
     assert law["preferred_public_pair"] == list(PREFERRED_PUBLIC_PAIR)
     assert law["fifth_product"] is False
@@ -122,7 +123,7 @@ def test_empty_cap7_is_slot_empty_list() -> None:
     assert hosted["claimed"] == 0
     assert hosted["slots"] == []
     assert hosted["code"] == "BRIDGE-EMPTY"
-    assert set(hosted["names"]) == {"azcorpus.az", "azlibrary.az"}
+    assert set(hosted["names"]) == {"azcorpus.aziel", "azlibrary.aziel"}
     assert FIRST_CLAIM_NAME not in hosted["names"]
     assert hosted["design_packs"]["azcorpus"]["sha256"] == design_pack_sha256("azcorpus")
     assert hosted["design_packs"]["azlibrary"]["sha256"] == design_pack_sha256("azlibrary")

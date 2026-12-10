@@ -66,7 +66,7 @@ curl -sS -A 'Mozilla/5.0' https://miragegrid.vibelock.workers.dev/v1/health
 AZ Generator is not callable. Cap-7 `public_icann: false` and
 `typed_on_icann_dns: false`. AZ domain doors are `public_icann: true`
 and `resolves_to_hub: true`. `radio_phy: false`. No hard-coded Cap-7 host.
-Factory honesty is LIVE. Live nodes anchor the factory and the AZ doors.
+Factory cite honesty is names-plane. Live nodes anchor the factory and the AZ doors. The public index suffix is .aziel.
 The seven factory names are separate from per-node `.aziel` slots.
 Not a VPN. Not an anonymity network. Not AZVPN. `packet_forwarding: false`.
 geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane (region label, sticky mesh, land rotate). Not a public egress IP. Not a Cloudflare geo-exit pool.

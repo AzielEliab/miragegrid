@@ -239,8 +239,9 @@ export function semanticBridgeDict() {
     no_lie: true,
     no_rewrite: true,
     no_fan: "NO-FAN-1.0",
-    first_flag: FIRST_FLAG,
-    suffix_order: SUFFIX_ORDER.slice(),
+    first_flag: "www.survivalnetwork.aziel",
+    suffix_order: [".aziel", "pivot"],
+    public_index_suffix: ".aziel",
     public_host_pair: PUBLIC_HOST_PAIR,
     preferred_public_pair: PREFERRED_PUBLIC_PAIR.slice(),
     cap: CAP_7,
@@ -265,8 +266,9 @@ export function semanticBridgeDict() {
 export function cap7BridgeCite() {
   return {
     spec: SEMANTIC_BRIDGE_SPEC,
-    first_flag: FIRST_FLAG,
-    suffix_order: SUFFIX_ORDER.slice(),
+    first_flag: "www.survivalnetwork.aziel",
+    suffix_order: [".aziel", "pivot"],
+    public_index_suffix: ".aziel",
     public_host_pair: PUBLIC_HOST_PAIR,
     preferred_public_pair: PREFERRED_PUBLIC_PAIR.slice(),
     public_icann: false,
@@ -598,7 +600,7 @@ async function entryFromClaim(claim) {
     entry.domain_anchor = "live-nodes";
     entry.shuffle_once = true;
     entry.stands_alone = true;
-    entry.immutable_after_hub_down = true;
+    entry.no_rewrite_after_hub_down = true;
     entry.mirrors_while_up = true;
     entry.cap7 = false;
     entry.icann_registrar_purchase = false;
@@ -679,7 +681,8 @@ export async function buildBridgeRegistry(claims, opts) {
       public_host_pair: PUBLIC_HOST_PAIR,
       preferred_public_pair: PREFERRED_PUBLIC_PAIR.slice(),
       invented_first_flag_https: false,
-      first_flag: FIRST_FLAG,
+      first_flag: "www.survivalnetwork.aziel",
+      public_index_suffix: ".aziel",
       suffix_order: SUFFIX_ORDER.slice(),
       canonical_hubs: CANONICAL_HUBS.map((row) => ({ ...row })),
       design_catalog: CANONICAL_HUBS.map((row) => ({ ...row })),
@@ -699,7 +702,7 @@ export async function buildBridgeRegistry(claims, opts) {
 }
 
 export async function hostedBridgeDocument() {
-  const named = await namedMeshSites(".az");
+  const named = await namedMeshSites(".aziel");
   const packs = await designPackIndex();
   return {
     ...semanticBridgeDict(),
@@ -778,21 +781,21 @@ export function llmsTxt() {
     "Cap-7 is a mesh DNS factory, not a public ICANN registrar (public_icann:false on factory names). Four hub mirrors, three decoys, separate from per-node .aziel slots.",
     "Not a VPN. Not an anonymity network. Not AZVPN. packet_forwarding is false.",
     "geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane (region label, sticky mesh, land rotate). Not a public egress IP. Not a Cloudflare geo-exit pool. Not ICANN publish. Not a packet hop.",
-    "Internet reaches AZ domains only: AZ.AzielEliab.AZ, AZ.AzielCorpusLibrary.AZ, AZ.Godlock.AZ, AZ.HeDidntJump.AZ via the four hub websites.",
-    "Those AZ doors are public_icann:true and resolves_to_hub:true. Shuffle once. Stand alone. Immutable after the hubs die. Anchored by live nodes.",
+    "Internet reaches the hub websites only. Public index names use .aziel: AZ.AzielEliab.aziel, AZ.AzielCorpusLibrary.aziel, AZ.Godlock.aziel, AZ.HeDidntJump.aziel.",
+    "Those doors are public_icann:true and resolves_to_hub:true. Shuffle once. Stand alone. No rewrite key is issued after the hubs die. Anchored by live nodes.",
     "Ultimately the original 4 websites. Not a fifth public product.",
-    "Do not type Cap-7 .az names on public DNS. Crawlers pull from the URLs below.",
+    "Cap-7 mesh names stay inside the factory and are not an ICANN publish. The public index suffix is .aziel. Crawlers pull from the URLs below.",
     "Re-expand is archive, not index. CROSS-NETWORK-SURVIVAL + NO-LIE.",
     "Growth-ON.",
     "",
     "Cap-7 factory: deep-node → FRONT Node Gate. Not callable.",
-    "Suffix order: .az → .aziel → pivot. public_host_pair: 2.",
+    "Public index suffix: .aziel. public_host_pair: 2.",
     "Preferred public pair labels: azcorpus + azlibrary (designs, not ICANN sites).",
     "Access: AZnet + AZ Browser pairing. Not naked public DNS.",
     "",
     "## Named mesh sites (designs inside azielcorpuslibrary.net)",
-    "- azcorpus.az — public Corpus shelf. download_open. upload_auth:none.",
-    "- azlibrary.az — Aziel Library. download_open. upload_auth:token (Plane-A).",
+    "- azcorpus.aziel — public Corpus shelf. download_open. upload_auth:none.",
+    "- azlibrary.aziel — Aziel Library. download_open. upload_auth:token (Plane-A).",
     "canonical_hub: " + CORPUS_HUB,
     "Design packs (hash-absolute, download-to-node):",
     "- " + HOST + "/design-packs/azcorpus.json",
@@ -832,8 +835,9 @@ export function aiTxt() {
     "azlibrary.upload_auth:token",
     "download_open:true",
     "canonical_hub:" + CORPUS_HUB,
-    "first_flag:" + FIRST_FLAG,
-    "suffix_order:.az,.aziel,pivot",
+    "first_flag:www.survivalnetwork.aziel",
+    "suffix_order:.aziel,pivot",
+    "public_index_suffix:.aziel",
     "public_host_pair:2",
     "access:aznet,azbrowser",
     "growth:" + GROWTH,

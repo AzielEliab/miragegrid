@@ -76,9 +76,8 @@ Stamps on every factory site:
 Internet reaches these names **only**, via the hub HTTPS links.
 They are not Cap-7. Shuffle **once** to 1 of 4. Mirror the hub while
 it is up. Stand alone without that site. No rewrite key is issued
-after the hub goes down. The row key `immutable_after_hub_down` stays
-so existing readers do not break. It is a legacy flag name. No hash
-is stored on the row. Anchored by live nodes. Not a Softwares-tab product.
+after the hub goes down. The row key is `no_rewrite_after_hub_down`.
+No hash is stored on the row. Anchored by live nodes. Not a Softwares-tab product.
 Not an ICANN registrar purchase of a ccTLD.
 
 | Display name | Hub HTTPS |

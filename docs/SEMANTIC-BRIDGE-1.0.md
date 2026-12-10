@@ -91,8 +91,7 @@ egress-rotate are LIVE on the Cap-7 control plane and are not a public egress IP
 AZ domain doors (`public_icann: true`, `resolves_to_hub: true`,
 `internet_reachable: true`) mirror those hubs while they are up and
 stand alone. No rewrite key is issued after the hubs die. The row key
-`immutable_after_hub_down` stays so existing readers do not break.
-It is a legacy flag name. No hash is stored on the row. Live nodes
+The row key is `no_rewrite_after_hub_down`. No hash is stored on the row. Live nodes
 anchor them. Cap-7 factory site records do
 not inherit `public_icann` or `resolves_to_hub`. They do not stamp
 `LIVE` or a `.az` suffix. `design_pair_of` keeps the hub design
@@ -220,7 +219,7 @@ does not operate Node Gate and does not claim `.az` names.
 
 - Claiming Cap-7 `.az` names are publicly typed on ICANN DNS
 - AZG live ICANN registrar purchase of a ccTLD
-- Treating a Cap-7 decoy as a real hub duplication
+- Treating a Cap-7 decoy as a hub design pair
 - SLOT hedges on Cap-7 factory honesty
 - Inventing live ICANN success or a fifth public product
 - Listing a mesh entry without `canonical_hub` or `tip`

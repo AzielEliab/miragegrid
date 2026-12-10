@@ -208,7 +208,7 @@ def planned_egress_slot() -> dict[str, Any]:
 
 
 def outlast_honesty() -> dict[str, Any]:
-    """Factory honesty is LIVE. Hosted HTTP is not a packet VPN.
+    """Factory cite honesty is names-plane. Hosted HTTP is not a packet VPN.
 
     The shift stack cites StaticLock + MirageGrid cloak + cap7-egress.
     cap7-egress rotates a factory land. It is not a hosted VPN. Live nodes
@@ -229,11 +229,11 @@ def outlast_honesty() -> dict[str, Any]:
         "this_worker_is_node_gate": False,
         "node_gate_exit": "node-gate-front",
         "radio_phy": False,
-        "factory_honesty": "LIVE",
+        "factory_honesty": "names-plane",
         "factory_honesty_plane": "names-plane",
         "factory_honesty_means": "control-plane names coordination; not a public ICANN or DNS publish",
-        "hosted_endpoints": "LIVE",
-        "cap7_hosted_endpoints": "live",
+        "hosted_endpoints": "names-plane",
+        "cap7_hosted_endpoints": "names-plane",
         "cap7_hosted_endpoints_plane": "names-plane",
         "cap7_hosted_endpoints_means": "control-plane names coordination on this Worker; not a public ICANN or DNS publish",
         "cap7_names_only": True,
@@ -242,9 +242,9 @@ def outlast_honesty() -> dict[str, Any]:
         "icann_dns_publish": False,
         "cap7_public_egress": False,
         "public_egress_ip": False,
-        "hosted_update": "LIVE",
-        "hosted_mcp": "LIVE",
-        "public_shuffle_land_exec": "LIVE",
+        "hosted_update": "names-plane",
+        "hosted_mcp": "names-plane",
+        "public_shuffle_land_exec": "names-plane",
         "anchored_by_live_nodes": True,
         "domain_anchor": "live-nodes",
         "internet_reaches": "az-domains",
@@ -283,26 +283,26 @@ HUB_HDJ = "https://hedidntjump.com/"
 
 # Public internet doors. Not Cap-7. Shuffle-once locked pairs.
 # Mirror the hub while it is up; stand alone; no rewrite key is issued after the hub dies.
-# `immutable_after_hub_down` is a legacy key kept for readers. It is not a new claim.
+# no_rewrite_after_hub_down: no rewrite key is issued. No hash is stored on the row.
 # These hub rows keep public_icann and resolves_to_hub. Factory site records do not inherit them.
 AZ_DOMAIN_DROP_INS: tuple[dict[str, str], ...] = (
     {
-        "display_name": "AZ.AzielEliab.AZ",
+        "display_name": "AZ.AzielEliab.aziel",
         "mirror_host": "azieleliab.com",
         "canonical_hub": HUB_AE,
     },
     {
-        "display_name": "AZ.AzielCorpusLibrary.AZ",
+        "display_name": "AZ.AzielCorpusLibrary.aziel",
         "mirror_host": "azielcorpuslibrary.net",
         "canonical_hub": HUB_CORPUS,
     },
     {
-        "display_name": "AZ.Godlock.AZ",
+        "display_name": "AZ.Godlock.aziel",
         "mirror_host": "godlock.uk",
         "canonical_hub": HUB_GODLOCK,
     },
     {
-        "display_name": "AZ.HeDidntJump.AZ",
+        "display_name": "AZ.HeDidntJump.aziel",
         "mirror_host": "hedidntjump.com",
         "canonical_hub": HUB_HDJ,
     },
@@ -396,7 +396,7 @@ def az_domain_rows() -> list[dict[str, Any]]:
                 "pool": 4,
                 "mirrors_while_up": True,
                 "stands_alone": True,
-                "immutable_after_hub_down": True,
+                "no_rewrite_after_hub_down": True,
                 "anchored_by_live_nodes": True,
                 "domain_anchor": "live-nodes",
                 "softwares_tab": False,
@@ -543,7 +543,8 @@ def cap7_shuffle_dict() -> dict[str, Any]:
         "access": {"aznet": True, "azbrowser": True, "merge": False, "naked_public_dns": False},
         "app_worker": app_worker(),
         "download_worker": download_worker(),
-        "first_flag": FIRST_CLAIM_NAME,
+        "first_flag": "www.survivalnetwork.aziel",
+        "public_index_suffix": ".aziel",
         "invented_first_flag_https": False,
         "canonical_hubs": [row["canonical_hub"] for row in CANONICAL_HUBS],
         "named_mesh_designs": ["azcorpus", "azlibrary"],
@@ -880,7 +881,8 @@ def hosted_bridge_doors() -> dict[str, Any]:
         **factory_separation(),
         "planned": planned_adaptation(),
         "doors": cite["doors"],
-        "first_flag": FIRST_CLAIM_NAME,
+        "first_flag": "www.survivalnetwork.aziel",
+        "public_index_suffix": ".aziel",
         "invented_first_flag_https": False,
         "honesty": {
             "app_worker": "LIVE",
@@ -888,7 +890,7 @@ def hosted_bridge_doors() -> dict[str, Any]:
             "factory": "names-plane",
             "az_domains": "LIVE",
             "cap7_icann_dns": False,
-            "hosted_endpoints": "LIVE",
+            "hosted_endpoints": "names-plane",
             "hosted_endpoints_plane": "names-plane",
             "cap7_hosted_endpoints": "live",
             "cap7_hosted_endpoints_plane": "names-plane",
@@ -896,9 +898,9 @@ def hosted_bridge_doors() -> dict[str, Any]:
             "factory_plane": "names-plane",
             "icann_dns_publish": False,
             "public_icann": False,
-            "hosted_update": "LIVE",
-            "hosted_mcp": "LIVE",
-            "public_shuffle_land_exec": "LIVE",
+            "hosted_update": "names-plane",
+            "hosted_mcp": "names-plane",
+            "public_shuffle_land_exec": "names-plane",
             "anchored_by_live_nodes": True,
             "channel_plane_is_vpn": False,
             "hosted_vpn": False,
