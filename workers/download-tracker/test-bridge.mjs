@@ -4,6 +4,7 @@ import {
   CORPUS_HUB,
   buildBridgeRegistry,
   cap7BridgeCite,
+  semanticBridgeDict,
   canonicalJson,
   designPackBody,
   hostedBridgeDocument,
@@ -61,6 +62,7 @@ assert(cite.public_icann === false, "cite public_icann");
 assert(cite.public_host_pair === 2, "pair 2");
 assert(cite.preferred_public_pair[0] === "azcorpus", "prefer azcorpus");
 assert(cite.suffix_order[0] === ".aziel" && cite.public_index_suffix === ".aziel", "public index suffix");
+assert(empty.public_index_suffix === ".aziel" && semanticBridgeDict().public_index_suffix === ".aziel", "hosted bridge public index suffix");
 assert(cite.person["@id"] === "https://www.azieleliab.com/#aziel", "person @id");
 assert(String(cite.cite).includes("/v1/mesh/az-generator"), "az-generator cite");
 
@@ -110,6 +112,7 @@ const llms = llmsTxt();
 assert(llms.includes("SEMANTIC-BRIDGE-1.0"), "llms law");
 assert(llms.includes("public_icann:false"), "llms public_icann");
 assert(llms.includes("azcorpus.aziel"), "llms azcorpus");
+assert(llms.includes("Only the hub websites are ICANN domains") && llms.includes("display_name_resolves_via_dns is false"), "llms scopes icann to hub websites");
 assert(llms.includes("azlibrary.aziel"), "llms azlibrary");
 assert(llms.includes("/design-packs/azcorpus.json"), "llms pack");
 assert(!llms.includes("15:20"), "no 15:20");

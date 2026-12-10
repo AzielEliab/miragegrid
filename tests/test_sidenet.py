@@ -20,7 +20,12 @@ from miragegrid.sidenet import (
 def test_l0_public_path_stays_az_domains_and_cap7_cite() -> None:
     doors = az_domain_rows()
     assert len(doors) == 4
-    assert all(row["public_icann"] is True and row["internet_reachable"] is True for row in doors)
+    assert all(
+        row["hub_site_public_icann"] is True
+        and row["display_name_resolves_via_dns"] is False
+        and row["internet_reachable"] is True
+        for row in doors
+    )
     roster = cap7_roster()
     assert len(roster) == 7
     assert all(row["public_icann"] is False for row in roster)

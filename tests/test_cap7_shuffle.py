@@ -139,8 +139,9 @@ def test_factory_records_do_not_resolve_or_stamp() -> None:
         _assert_factory_record({key: value for key, value in gate.items() if key not in {"code", "verdict", "message", "az_domains", "spec"}})
         for hub in gate["az_domains"]:
             assert hub["cap7"] is False
-            assert hub["public_icann"] is True
-            assert hub["resolves_to_hub"] is True
+            assert hub["hub_site_public_icann"] is True
+            assert hub["hub_site_resolves_to_hub"] is True
+            assert hub["display_name_resolves_via_dns"] is False
     for i in range(16):
         landed = ping(node_id="node-01", round_id=f"factory-{i}")
         assert landed["resolves_to_hub"] is False
@@ -168,8 +169,11 @@ def test_hub_rows_stay_public_icann_resolves() -> None:
         assert row["mirror_host"] == expected["mirror_host"]
         assert row["canonical_hub"] == expected["canonical_hub"]
         assert row["internet_url"] == expected["canonical_hub"]
-        assert row["public_icann"] is True
-        assert row["resolves_to_hub"] is True
+        assert row["hub_site_public_icann"] is True
+        assert row["hub_site_resolves_to_hub"] is True
+        assert row["display_name_resolves_via_dns"] is False
+        assert "public_icann" not in row
+        assert "resolves_to_hub" not in row
         assert row["internet_reachable"] is True
         assert row["honesty"] == "LIVE"
         assert row["cap7"] is False
@@ -185,6 +189,20 @@ def test_hub_rows_stay_public_icann_resolves() -> None:
         assert row["public_icann"] is False
         assert row["resolves_to_hub"] is False
         assert row["canonical_hub"] in {item["canonical_hub"] for item in HUB_ROWS}
+
+
+def test_public_index_suffix_is_aziel() -> None:
+    """M7/M15: every public cite field stays .aziel."""
+    from miragegrid.semantic_bridge import cap7_bridge_cite, hosted_bridge_document, semantic_bridge_dict
+
+    for label, value in (
+        ("shuffle", cap7_shuffle_dict()["public_index_suffix"]),
+        ("doors", hosted_bridge_doors()["public_index_suffix"]),
+        ("law", semantic_bridge_dict()["public_index_suffix"]),
+        ("cite", cap7_bridge_cite()["public_index_suffix"]),
+        ("bridge", hosted_bridge_document()["public_index_suffix"]),
+    ):
+        assert value == ".aziel", label
 
 
 def test_outlast_honesty_is_names_plane_not_live() -> None:
@@ -332,8 +350,9 @@ def test_az_domains_are_the_only_internet_doors() -> None:
     assert [row["display_name"] for row in rows] == [item["display_name"] for item in AZ_DOMAIN_DROP_INS]
     assert len(rows) == 4
     for row in rows:
-        assert row["public_icann"] is True
-        assert row["resolves_to_hub"] is True
+        assert row["hub_site_public_icann"] is True
+        assert row["hub_site_resolves_to_hub"] is True
+        assert row["display_name_resolves_via_dns"] is False
         assert row["internet_reachable"] is True
         assert row["honesty"] == "LIVE"
         assert row["shuffle_once"] is True
@@ -458,6 +477,7 @@ def test_bridge_doors_and_app_worker_live() -> None:
     assert doors["hosted_update"] == "names-plane"
     assert doors["honesty"]["public_shuffle_land_exec"] == "names-plane"
     assert doors["honesty"]["hosted_endpoints"] == "names-plane"
+    assert doors["honesty"]["cap7_hosted_endpoints"] == "names-plane"
     assert doors["hosted_mcp"] == "names-plane"
     assert doors["factory_honesty"] != "LIVE"
     assert doors["anchored_by_live_nodes"] is True

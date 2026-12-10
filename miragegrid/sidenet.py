@@ -97,7 +97,7 @@ def _stamp(out: dict[str, Any]) -> dict[str, Any]:
 
 
 def sidenet_dict() -> dict[str, Any]:
-    """Cite AZnet pairing. L0 AZ-domain doors stay public_icann true."""
+    """Cite AZnet pairing. L0 hub website URLs stay ICANN. The .aziel labels do not resolve via DNS."""
     return _stamp(
         {
             "ok": True,

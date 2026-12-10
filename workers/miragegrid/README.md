@@ -64,8 +64,8 @@ curl -sS -A 'Mozilla/5.0' https://miragegrid.vibelock.workers.dev/v1/health
 | `GET /v1/mesh` | PROXY. Node mesh ON (`mesh_node_live`, `alt_internet`, `packet_path`). GET never enables radios. Cap-7 stays names-only. |
 
 AZ Generator is not callable. Cap-7 `public_icann: false` and
-`typed_on_icann_dns: false`. AZ domain doors are `public_icann: true`
-and `resolves_to_hub: true`. `radio_phy: false`. No hard-coded Cap-7 host.
+`typed_on_icann_dns: false`. Hub website URLs are `hub_site_public_icann: true`.
+The .aziel display names do not resolve via DNS. `radio_phy: false`. No hard-coded Cap-7 host.
 Factory cite honesty is names-plane. Live nodes anchor the factory and the AZ doors. The public index suffix is .aziel.
 The seven factory names are separate from per-node `.aziel` slots.
 Not a VPN. Not an anonymity network. Not AZVPN. `packet_forwarding: false`.

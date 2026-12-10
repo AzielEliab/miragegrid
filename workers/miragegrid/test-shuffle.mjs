@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import worker from "./src/index.js";
 import { BAKED_GIT_SHA, BAKED_GIT_SHA_SOURCE } from "./build/build-stamp.generated.js";
 import { resolveBuildStamp } from "./scripts/write-build-stamp.mjs";
-import { CAP7_FACTORY_SITES, FACTORY_LABELS, FALSE_SITES, REAL_HUB_DUPLICATIONS, azDomainRows, aznetCite, hostedBridgeDoors, publicGateway } from "./src/cap7.js";
+import { CAP7_FACTORY_SITES, FACTORY_LABELS, FALSE_SITES, REAL_HUB_DUPLICATIONS, azDomainRows, aznetCite, cap7ShuffleDict, hostedBridgeDoors, publicGateway } from "./src/cap7.js";
 import { CONTENT_SIGNAL, DISCOVERY_LASTMOD, INDEXNOW_KEY, PUBLIC_DOORS, SITEMAP_PATHS } from "./src/discovery.js";
 import { applyUpdate, landIndex, ping, shuffleCite, shuffleSeed } from "./src/shuffle.js";
-import { applyGridShift, attachQnsCd, emptyMesh, hostedStubRefuse, meshPointer } from "../download-tracker/src/mesh.js";
+import { SEMANTIC_BRIDGE, applyGridShift, attachQnsCd, emptyMesh, hostedStubRefuse, meshPointer } from "../download-tracker/src/mesh.js";
 
 function assert(cond, label) {
   if (!cond) throw new Error(label);
@@ -38,7 +38,7 @@ assert(bridge.false_site_count === 3, "three decoys");
 assert(bridge.real_duplication_count === 4, "four real");
 assert(bridge.radio_phy === false, "no radio");
 assert(bridge.az_domains.length === 4, "four az doors");
-assert(bridge.az_domains.every((row) => row.public_icann === true && row.internet_reachable === true), "az doors public");
+assert(bridge.az_domains.every((row) => row.hub_site_public_icann === true && row.hub_site_resolves_to_hub === true && row.display_name_resolves_via_dns === false && row.public_icann === undefined && row.internet_reachable === true), "az doors scope icann to the hub site");
 const hubNames = ["AZ.AzielEliab.aziel", "AZ.AzielCorpusLibrary.aziel", "AZ.Godlock.aziel", "AZ.HeDidntJump.aziel"];
 assert(JSON.stringify(azDomainRows().map((row) => row.display_name)) === JSON.stringify(hubNames), "js hub display names");
 assert(JSON.stringify(bridge.az_domains.map((row) => row.display_name)) === JSON.stringify(hubNames), "bridge hub display names");
@@ -226,6 +226,8 @@ assert(updBody.second_door === false, "update no second door");
 assert(landA.public_shuffle_land_exec !== "LIVE", "land exec is not a LIVE stamp");
 assert(bridge.honesty.hosted_update === "names-plane" && bridge.honesty.hosted_mcp === "names-plane" && bridge.hosted_mcp !== "LIVE", "bridge hosted fields names-plane");
 assert(azDomainRows().every((row) => row.no_rewrite_after_hub_down === true && !Object.keys(row).some((key) => key.startsWith("immut") || key === "hash_linked")), "hub no_rewrite stays true");
+assert(cap7ShuffleDict().public_index_suffix === ".aziel" && hostedBridgeDoors().public_index_suffix === ".aziel" && SEMANTIC_BRIDGE.public_index_suffix === ".aziel", "public index suffix");
+assert(hostedBridgeDoors().honesty.cap7_hosted_endpoints === "names-plane", "cap7 hosted endpoints names-plane");
 assert(bridge.channel_plane_is_vpn === false, "bridge not vpn");
 
 const vpnLie = await ping({ node_id: "node-01", round_id: "r1", channel_plane_is_vpn: true });

@@ -17,7 +17,7 @@ GET `/download` increments **downloads**.
 GET `/install.sh` one-click install (does not increment; script curls `/download`).
 GET `/v1/skill` returns skill markdown (`text/markdown`). Does not increment views or downloads.
 GET `/cite.json` citation record plus Cap-7 SEMANTIC-BRIDGE-1.0 section (`design_of` + factory honesty names-plane). Public index suffix is .aziel. No invented Zenodo DOI.
-GET `/llms.txt` and `/ai.txt` Growth-ON agent maps (HTTP 200). AZ domain doors are `public_icann:true`. Cap-7 factory names are `public_icann:false`.
+GET `/llms.txt` and `/ai.txt` Growth-ON agent maps (HTTP 200). Hub website URLs are `hub_site_public_icann:true`. The .aziel display names do not resolve via DNS. Cap-7 factory names are `public_icann:false`.
 GET `/bridge.json` and `/v1/bridge` honest map. Internet reaches AZ domains only via the four hub websites. Cap-7 is a mesh DNS factory: four hub mirrors and three decoys, separate from per-node `.aziel` slots, factory honesty names-plane, not a public ICANN registrar, not typed on ICANN DNS. geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane (region label, sticky mesh, land rotate). Not a public egress IP. Named mesh sites azcorpus + azlibrary listed as designs (hash-absolute `GET /design-packs/{label}.json`, `public_icann:false`). Mesh names do not CNAME/redirect to azieleliab.com / corpus / godlock / HDJ.
 GET `/shelves` cites https://www.azielcorpuslibrary.net/shelves (COLD-MULTI-SHELF-1.0). Framagit URL is null — not invented.
 Download host: `https://miragegrid-download-tracker.vibelock.workers.dev`. Named app Worker `https://miragegrid.vibelock.workers.dev` is LIVE (Cap-7 shuffle). Historical CF 1042 is closed by creating Worker `miragegrid`.
