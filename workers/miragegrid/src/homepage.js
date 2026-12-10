@@ -53,8 +53,10 @@ export function citeDocument() {
     },
     second_door: false,
     hosted_update: "names-plane",
-    live_app_worker: APP_HOST,
-    live_download_worker: DOWNLOAD_HOST,
+    hosted_update_plane: "names-plane",
+    hosted_update_means: "control-plane names coordination on this Worker; not a public ICANN or DNS publish",
+    app_worker: APP_HOST,
+    download_worker: DOWNLOAD_HOST,
     historical_cf_1042: "closed-by-creating-worker-miragegrid",
     shelves: "https://www.azielcorpuslibrary.net/shelves",
   };

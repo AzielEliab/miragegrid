@@ -109,7 +109,7 @@ const shuffleBody = await shuffleRes.json();
 assert(shuffleRes.status === 200 && shuffleBody.factory_honesty === "names-plane", "shuffle envelope names-plane");
 const citeRes = await call("/cite.json");
 const citeBody = await citeRes.json();
-assert(citeRes.status === 200 && citeBody.factory_honesty === "names-plane" && citeBody.hosted_update === "names-plane" && citeBody.hosted_update !== "LIVE", "cite.json names-plane");
+assert(citeRes.status === 200 && citeBody.factory_honesty === "names-plane" && citeBody.hosted_update === "names-plane" && citeBody.hosted_update !== "LIVE" && citeBody.hosted_update_means === "control-plane names coordination on this Worker; not a public ICANN or DNS publish", "cite.json names-plane");
 const skillRes = await call("/v1/skill");
 const skillText = await skillRes.text();
 assert(skillRes.status === 200 && skillText.includes("resolves_to_hub false") && !skillText.includes("three decoys. LIVE"), "skill does not call the roster LIVE");
@@ -131,13 +131,20 @@ for (const [label, text] of [["llms", llmsText], ["openapi", openapiText], ["ski
   assert(!text.includes("Factory honesty is LIVE"), label + " factory honesty LIVE prose");
 }
 const azToken = /(?<![A-Za-z0-9])\.az(?![A-Za-z0-9])/i;
+assert(!azToken.test(llmsText) && !azName.test(llmsText), "llms emits .az");
+assert(!azToken.test(openapiText) && !azName.test(openapiText), "openapi emits .az");
+assert(!azToken.test(html) && !azName.test(html), "index emits .az");
 const bridgeJson = await (await call("/bridge.json")).json();
 const v1Bridge = await (await call("/v1/bridge")).json();
 for (const [label, body] of [["bridge", brBody], ["bridge.json", bridgeJson], ["v1/bridge", v1Bridge], ["cite.json", citeBody], ["hub rows", azDomainRows()]]) {
   const packed = JSON.stringify(body);
-  assert(!azToken.test(packed), label + " public door emits .az");
+  assert(!azToken.test(packed) && !azName.test(packed), label + " public door emits .az");
   assert(!packed.includes("hash_linked"), label + " hash_linked");
 }
+const readme = readFileSync(new URL("./README.md", import.meta.url), "utf8");
+const cap7Row = readme.split("\n").find((line) => line.startsWith("| `GET /v1/cap7`"));
+assert(cap7Row && cap7Row.includes("names-plane") && !cap7Row.includes("LIVE"), "readme cap7 row names-plane");
+assert(!readme.includes("LIVE factory cite"), "readme factory cite is not LIVE");
 
 const pingRes = await call("/v1/shuffle/ping", {
   method: "POST",

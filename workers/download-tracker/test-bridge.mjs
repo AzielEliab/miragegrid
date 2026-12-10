@@ -1,4 +1,5 @@
 import worker from "./src/index.js";
+import { renderIndexHtml } from "./src/homepage.js";
 import {
   SEMANTIC_BRIDGE_SPEC,
   CORPUS_HUB,
@@ -203,6 +204,31 @@ for (const [label, body] of [["bridge.json", bridgeJsonDoc], ["/v1/bridge", brid
 const azgRes = await hit("/v1/mesh/az-generator");
 const azgBody = await azgRes.json();
 assert(azgRes.status === 200 && azgBody.first_claim === "www.survivalnetwork.az" && azgBody.suffix_order[0] === ".az", "az-generator left for Aziel");
+const azHost = /(?<![A-Za-z0-9])(?:[A-Za-z0-9-]+\.)+az(?![A-Za-z0-9])/i;
+function assertMeshOnlyAz(value, ancestors) {
+  if (typeof value === "string") {
+    if (azToken.test(value) || azHost.test(value)) {
+      assert(ancestors.some((row) => row && row.resolves_via_icann === false && row.scope === "cap7-mesh-only"), "az token unlabeled " + value);
+    }
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) assertMeshOnlyAz(item, ancestors);
+    return;
+  }
+  if (value && typeof value === "object") {
+    const next = ancestors.concat(value);
+    for (const item of Object.values(value)) assertMeshOnlyAz(item, next);
+  }
+}
+assertMeshOnlyAz(azgBody, []);
+assert(azgBody.resolves_via_icann === false && azgBody.scope === "cap7-mesh-only", "az-generator scope");
+const llmsDoor = await (await hit("/llms.txt")).text();
+const openapiDoor = await (await hit("/openapi.json")).text();
+const indexDoor = renderIndexHtml({ views: 0, downloads: 0, breakdown: [], github: {} });
+assert(!azToken.test(llmsDoor) && !azHost.test(llmsDoor), "llms emits .az");
+assert(!azToken.test(openapiDoor) && !azHost.test(openapiDoor), "openapi emits .az");
+assert(!azToken.test(indexDoor) && !azHost.test(indexDoor), "index emits .az");
 
 const packRes = await hit("/design-packs/azcorpus.json");
 assert(packRes.status === 200, "pack HTTP " + packRes.status);

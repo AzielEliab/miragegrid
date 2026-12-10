@@ -191,6 +191,19 @@ def test_hub_rows_stay_public_icann_resolves() -> None:
         assert row["canonical_hub"] in {item["canonical_hub"] for item in HUB_ROWS}
 
 
+def test_hub_rows_do_not_emit_az_token() -> None:
+    for row in az_domain_rows():
+        _assert_no_public_az("hub row", row)
+
+
+def test_worker_readme_cap7_row_is_names_plane() -> None:
+    text = (ROOT / "workers/miragegrid/README.md").read_text(encoding="utf-8")
+    row = next(line for line in text.splitlines() if line.startswith("| `GET /v1/cap7`"))
+    assert "names-plane" in row
+    assert "LIVE" not in row
+    assert "LIVE factory cite" not in text
+
+
 def test_public_index_suffix_is_aziel() -> None:
     """M7/M15: every public cite field stays .aziel."""
     from miragegrid.semantic_bridge import cap7_bridge_cite, hosted_bridge_document, semantic_bridge_dict

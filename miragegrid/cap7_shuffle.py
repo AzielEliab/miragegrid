@@ -846,7 +846,7 @@ def shuffle_cite() -> dict[str, Any]:
 
 
 def hosted_bridge_doors() -> dict[str, Any]:
-    """LIVE factory cite. Internet doors are the AZ domains, not Cap-7."""
+    """Names-plane factory cite. Internet doors are the hub websites, not Cap-7."""
     cite = shuffle_cite()
     return {
         "ok": True,
