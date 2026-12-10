@@ -7,8 +7,10 @@ ICANN registrar and not a hosted VPN. Not AZVPN. Not a public egress IP.
 
 Internet reaches AZ domains only, via the four hub websites. Those
 drop-ins shuffle once, mirror the hubs while they are up, stand alone,
-and stay immutable after the hubs die. Live nodes anchor both layers.
-Factory honesty is LIVE (no SLOT hedge).
+and no rewrite key is issued after the hubs die. Live nodes anchor both layers.
+Names-plane control-plane cite stays a separate honesty layer. A Cap-7
+site record does not stamp LIVE, does not stamp a ``.az`` suffix, and
+does not claim ``resolves_to_hub``.
 
 geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane.
 
@@ -174,8 +176,8 @@ def factory_separation() -> dict[str, Any]:
             "typed_on_icann_dns": False,
             "registrar": False,
             "note": (
-                "Per-node .az → .aziel → pivot claim slots are not the seven "
-                "Cap-7 factory names and are not a public ICANN registrar."
+                "Per-node claim slots are not the seven Cap-7 factory names "
+                "and are not a public ICANN registrar. The public index suffix is .aziel."
             ),
         },
     }
@@ -206,7 +208,7 @@ def planned_egress_slot() -> dict[str, Any]:
 
 
 def outlast_honesty() -> dict[str, Any]:
-    """Factory honesty is LIVE. Hosted HTTP is not a packet VPN.
+    """Factory cite honesty is names-plane. Hosted HTTP is not a packet VPN.
 
     The shift stack cites StaticLock + MirageGrid cloak + cap7-egress.
     cap7-egress rotates a factory land. It is not a hosted VPN. Live nodes
@@ -227,11 +229,11 @@ def outlast_honesty() -> dict[str, Any]:
         "this_worker_is_node_gate": False,
         "node_gate_exit": "node-gate-front",
         "radio_phy": False,
-        "factory_honesty": "LIVE",
+        "factory_honesty": "names-plane",
         "factory_honesty_plane": "names-plane",
         "factory_honesty_means": "control-plane names coordination; not a public ICANN or DNS publish",
-        "hosted_endpoints": "LIVE",
-        "cap7_hosted_endpoints": "live",
+        "hosted_endpoints": "names-plane",
+        "cap7_hosted_endpoints": "names-plane",
         "cap7_hosted_endpoints_plane": "names-plane",
         "cap7_hosted_endpoints_means": "control-plane names coordination on this Worker; not a public ICANN or DNS publish",
         "cap7_names_only": True,
@@ -240,9 +242,9 @@ def outlast_honesty() -> dict[str, Any]:
         "icann_dns_publish": False,
         "cap7_public_egress": False,
         "public_egress_ip": False,
-        "hosted_update": "LIVE",
-        "hosted_mcp": "LIVE",
-        "public_shuffle_land_exec": "LIVE",
+        "hosted_update": "names-plane",
+        "hosted_mcp": "names-plane",
+        "public_shuffle_land_exec": "names-plane",
         "anchored_by_live_nodes": True,
         "domain_anchor": "live-nodes",
         "internet_reaches": "az-domains",
@@ -280,31 +282,34 @@ HUB_GODLOCK = "https://godlock.uk/"
 HUB_HDJ = "https://hedidntjump.com/"
 
 # Public internet doors. Not Cap-7. Shuffle-once locked pairs.
-# Mirror the hub while it is up; stand alone; immutable after the hub dies.
+# Mirror the hub while it is up; stand alone; no rewrite key is issued after the hub dies.
+# no_rewrite_after_hub_down: no rewrite key is issued. No hash is stored on the row.
+# These hub rows keep public_icann and resolves_to_hub. Factory site records do not inherit them.
 AZ_DOMAIN_DROP_INS: tuple[dict[str, str], ...] = (
     {
-        "display_name": "AZ.AzielEliab.AZ",
+        "display_name": "AZ.AzielEliab.aziel",
         "mirror_host": "azieleliab.com",
         "canonical_hub": HUB_AE,
     },
     {
-        "display_name": "AZ.AzielCorpusLibrary.AZ",
+        "display_name": "AZ.AzielCorpusLibrary.aziel",
         "mirror_host": "azielcorpuslibrary.net",
         "canonical_hub": HUB_CORPUS,
     },
     {
-        "display_name": "AZ.Godlock.AZ",
+        "display_name": "AZ.Godlock.aziel",
         "mirror_host": "godlock.uk",
         "canonical_hub": HUB_GODLOCK,
     },
     {
-        "display_name": "AZ.HeDidntJump.AZ",
+        "display_name": "AZ.HeDidntJump.aziel",
         "mirror_host": "hedidntjump.com",
         "canonical_hub": HUB_HDJ,
     },
 )
 
-# One real .az duplication per hub. The other three names are decoys.
+# One design pair per hub. The other three names are decoys.
+# Neither kind is an ICANN resolve and neither stamps a .az suffix.
 REAL_HUB_DUPLICATIONS: tuple[str, ...] = ("azgrid", "azcloak", "azvault", "azshift")
 FALSE_SITES: tuple[str, ...] = ("azbooth", "azflag", "azstandby")
 SHIFT_STACK: tuple[str, ...] = ("staticlock", "miragegrid-cloak", "cap7-egress")
@@ -383,15 +388,16 @@ def az_domain_rows() -> list[dict[str, Any]]:
                 "mirror_host": row["mirror_host"],
                 "canonical_hub": row["canonical_hub"],
                 "internet_url": row["canonical_hub"],
-                "public_icann": True,
-                "resolves_to_hub": True,
-                "internet_reachable": True,
-                "honesty": "LIVE",
+                "hub_site_public_icann": True,
+                "hub_site_resolves_to_hub": True,
+                "display_name_resolves_via_dns": False,
+                "hub_site_internet_reachable": True,
+                "hub_site_honesty": "LIVE",
                 "shuffle_once": True,
                 "pool": 4,
                 "mirrors_while_up": True,
                 "stands_alone": True,
-                "immutable_after_hub_down": True,
+                "no_rewrite_after_hub_down": True,
                 "anchored_by_live_nodes": True,
                 "domain_anchor": "live-nodes",
                 "softwares_tab": False,
@@ -410,26 +416,31 @@ def _hex64(value: Any) -> str | None:
 
 
 def site_record(site: Mapping[str, Any]) -> dict[str, Any]:
-    """Cap-7 factory row. LIVE duplication/shift layer. Not an ICANN door."""
+    """Cap-7 factory row. Mesh naming factory. Not an ICANN resolve.
+
+    ``resolves_to_hub`` is always false. ``design_pair_of`` keeps the hub
+    design relationship for the four design pairs and is null for decoys.
+    The row does not stamp LIVE and does not stamp a ``.az`` suffix.
+    """
     label = str(site["label"])
     real = label in REAL_HUB_DUPLICATIONS
     false_site = label in FALSE_SITES
     path = f"/cap7/{label}"
-    drop = az_domain_for_hub(str(site["canonical_hub"]))
     return {
         "label": label,
-        "mesh_name": f"{label}.az",
+        "mesh_name": label,
         "role": site["role"],
         "design": site["design"],
         "canonical_hub": site["canonical_hub"],
         "design_of": site["design_of"],
-        "layer": "cap7-az-duplication",
-        "generates": "auto-.az-hub-duplication",
+        "design_pair_of": site["canonical_hub"] if real else None,
+        "layer": "cap7-mesh-factory",
+        "generates": "mesh-factory-design-pair" if real else "mesh-factory-decoy",
         "hub_duplication": real,
         "false_site": false_site,
         "decoy": false_site,
-        "resolves_to_hub": real,
-        "resolves_to_hub_means": "design-pair-not-public-dns" if real else "decoy-not-a-hub-pair",
+        "resolves_to_hub": False,
+        "resolves_to_hub_means": "mesh-naming-factory-not-icann-dns",
         "public_browser_gateway": label in {"azgrid", "azbooth"},
         "name_may_change": True,
         "public_icann": False,
@@ -440,12 +451,12 @@ def site_record(site: Mapping[str, Any]) -> dict[str, Any]:
         "fifth_product": False,
         "radio_phy": False,
         "reach": "cap7-shift",
-        "honesty_public": "LIVE",
-        "factory_honesty": "LIVE",
+        "honesty_public": "mesh-factory",
+        "factory_honesty": "names-plane",
         "factory_honesty_plane": "names-plane",
         "factory_honesty_means": "control-plane names coordination; not a public ICANN or DNS publish",
         "cap7_names_only": True,
-        "cap7_hosted_endpoints": "live",
+        "cap7_hosted_endpoints": "names-plane",
         "cap7_hosted_endpoints_plane": "names-plane",
         "cap7_hosted_endpoints_means": "control-plane names coordination on this Worker; not a public ICANN or DNS publish",
         "icann_dns_publish": False,
@@ -458,10 +469,10 @@ def site_record(site: Mapping[str, Any]) -> dict[str, Any]:
         "worker_path": APP_WORKER_HOST + path,
         "aznet_endpoint": f"aznet://cap7/{label}",
         "update_path": APP_WORKER_HOST + "/v1/shuffle/update",
-        "hosted_status": "LIVE",
-        "hosted_update": "LIVE",
-        "hosted_mcp": "LIVE",
-        "public_shuffle_land_exec": "LIVE",
+        "hosted_status": "names-plane",
+        "hosted_update": "names-plane",
+        "hosted_mcp": "names-plane",
+        "public_shuffle_land_exec": "names-plane",
         "anchored_by_live_nodes": True,
         "domain_anchor": "live-nodes",
         "shift_stack": list(SHIFT_STACK),
@@ -474,7 +485,8 @@ def site_record(site: Mapping[str, Any]) -> dict[str, Any]:
         "azvpn": False,
         "public_icann_registrar": False,
         "separate_from_per_node_aziel_slots": True,
-        "internet_door": None if drop is None else drop["display_name"],
+        "internet_door": None,
+        "internet_door_note": "not an internet door; this factory row does not carry a hub URL",
         "is_live_door": False,
         "aznet_payload_host": False,
         "channel_plane_is_vpn": False,
@@ -532,12 +544,14 @@ def cap7_shuffle_dict() -> dict[str, Any]:
         "access": {"aznet": True, "azbrowser": True, "merge": False, "naked_public_dns": False},
         "app_worker": app_worker(),
         "download_worker": download_worker(),
-        "first_flag": FIRST_CLAIM_NAME,
+        "first_flag": "www.survivalnetwork.aziel",
+        "public_index_suffix": ".aziel",
         "invented_first_flag_https": False,
         "canonical_hubs": [row["canonical_hub"] for row in CANONICAL_HUBS],
         "named_mesh_designs": ["azcorpus", "azlibrary"],
         **outlast_honesty(),
-        "note": "Cap-7 is a mesh DNS factory: four hub mirrors and three decoys, separate from per-node .aziel slots. It shifts with StaticLock + MirageGrid cloak + cap7-egress (former label planned-egress). It is not a public ICANN registrar and not a hosted VPN. geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane: a region label, a sticky mesh node plus factory land for a TTL, and land rotation among the seven sites. They are not a public egress IP, not a Cloudflare geo-exit pool, and not packet forwarding. The update URL is this app Worker and does not vary by land label. Internet reaches AZ domains only, via hub HTTPS. Factory honesty is LIVE. Live nodes anchor the factory and the AZ doors. FragGate stays THE door. vpn-hop, hop, tunnel, and mesh stay FG-STUB. Not AZVPN.",
+        "factory_honesty": "names-plane",
+        "note": "Cap-7 is a mesh DNS factory: four hub mirrors and three decoys, separate from per-node .aziel slots. It shifts with StaticLock + MirageGrid cloak + cap7-egress (former label planned-egress). It is not a public ICANN registrar and not a hosted VPN. geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane: a region label, a sticky mesh node plus factory land for a TTL, and land rotation among the seven sites. They are not a public egress IP, not a Cloudflare geo-exit pool, and not packet forwarding. The update URL is this app Worker and does not vary by land label. Internet reaches AZ domains only, via hub HTTPS. Factory site records return resolves_to_hub false. They do not carry a LIVE stamp or a public DNS suffix. design_pair_of keeps the hub design relationship for the four design pairs. Names-plane cite honesty stays separate from those records. Live nodes anchor the factory and the AZ doors. FragGate stays THE door. vpn-hop, hop, tunnel, and mesh stay FG-STUB. Not AZVPN.",
     }
 
 
@@ -644,7 +658,8 @@ def apply_update(
             "round_seed": landed.get("round_seed"),
             "node_id": landed.get("node_id"),
             "hardcoded_host": False,
-            "resolves_to_hub": bool(site.get("resolves_to_hub")),
+            "resolves_to_hub": False,
+            "design_pair_of": site.get("design_pair_of"),
             "false_site": bool(site.get("false_site")),
             "hub_duplication": bool(site.get("hub_duplication")),
             "public_icann": False,
@@ -652,10 +667,10 @@ def apply_update(
             "internet_reachable": False,
             "internet_reaches": "az-domains",
             "radio_phy": False,
-            "hosted_update": "LIVE",
-            "hosted_mcp": "LIVE",
-            "public_shuffle_land_exec": "LIVE",
-            "factory_honesty": "LIVE",
+            "hosted_update": site.get("hosted_update"),
+            "hosted_mcp": site.get("hosted_mcp"),
+            "public_shuffle_land_exec": site.get("public_shuffle_land_exec"),
+            "factory_honesty": site.get("factory_honesty"),
             "anchored_by_live_nodes": True,
             "is_live_door": False,
             "channel_plane_is_vpn": False,
@@ -782,13 +797,14 @@ def ping(
             "typed_on_icann_dns": False,
             "internet_reachable": False,
             "internet_reaches": "az-domains",
-            "resolves_to_hub": bool(site.get("resolves_to_hub")),
+            "resolves_to_hub": False,
+            "design_pair_of": site.get("design_pair_of"),
             "false_site": bool(site.get("false_site")),
             "hub_duplication": bool(site.get("hub_duplication")),
-            "hosted_update": "LIVE",
-            "hosted_mcp": "LIVE",
-            "public_shuffle_land_exec": "LIVE",
-            "factory_honesty": "LIVE",
+            "hosted_update": site.get("hosted_update"),
+            "hosted_mcp": site.get("hosted_mcp"),
+            "public_shuffle_land_exec": site.get("public_shuffle_land_exec"),
+            "factory_honesty": site.get("factory_honesty"),
             "anchored_by_live_nodes": True,
             "domain_anchor": "live-nodes",
             "is_live_door": False,
@@ -805,7 +821,7 @@ def shuffle_cite() -> dict[str, Any]:
         True,
         "CAP7-SHUFFLE-CITE",
         verdict=YES,
-        message="CAP7-SHUFFLE-1.0 cite. Four real .az hub duplications, three false sites, StaticLock shift. Internet reaches AZ domains only.",
+        message="CAP7-SHUFFLE-1.0 cite. Four hub design pairs, three decoys, StaticLock shift. Factory records do not resolve to a hub. Internet reaches AZ domains only.",
         extra={
             **law,
             "doors": {
@@ -830,7 +846,7 @@ def shuffle_cite() -> dict[str, Any]:
 
 
 def hosted_bridge_doors() -> dict[str, Any]:
-    """LIVE factory cite. Internet doors are the AZ domains, not Cap-7."""
+    """Names-plane factory cite. Internet doors are the hub websites, not Cap-7."""
     cite = shuffle_cite()
     return {
         "ok": True,
@@ -866,25 +882,27 @@ def hosted_bridge_doors() -> dict[str, Any]:
         **factory_separation(),
         "planned": planned_adaptation(),
         "doors": cite["doors"],
-        "first_flag": FIRST_CLAIM_NAME,
+        "first_flag": "www.survivalnetwork.aziel",
+        "public_index_suffix": ".aziel",
         "invented_first_flag_https": False,
         "honesty": {
             "app_worker": "LIVE",
             "download_worker": "LIVE",
-            "factory": "LIVE",
-            "az_domains": "LIVE",
+            "factory": "names-plane",
+            "az_domains": "names-plane",
+            "hub_sites": "LIVE",
             "cap7_icann_dns": False,
-            "hosted_endpoints": "LIVE",
+            "hosted_endpoints": "names-plane",
             "hosted_endpoints_plane": "names-plane",
-            "cap7_hosted_endpoints": "live",
+            "cap7_hosted_endpoints": "names-plane",
             "cap7_hosted_endpoints_plane": "names-plane",
             "cap7_hosted_endpoints_means": "control-plane names coordination on this Worker; not a public ICANN or DNS publish",
             "factory_plane": "names-plane",
             "icann_dns_publish": False,
             "public_icann": False,
-            "hosted_update": "LIVE",
-            "hosted_mcp": "LIVE",
-            "public_shuffle_land_exec": "LIVE",
+            "hosted_update": "names-plane",
+            "hosted_mcp": "names-plane",
+            "public_shuffle_land_exec": "names-plane",
             "anchored_by_live_nodes": True,
             "channel_plane_is_vpn": False,
             "hosted_vpn": False,
@@ -897,6 +915,7 @@ def hosted_bridge_doors() -> dict[str, Any]:
             "egress_rotate": "planned",
         },
         **outlast_honesty(),
+        "factory_honesty": "names-plane",
         "az_generator": cite["az_generator"],
         "note": cite["note"],
     }
@@ -907,14 +926,14 @@ def refuse_cap7_typed_on_icann() -> dict[str, Any]:
         False,
         "CAP7-NOT-ICANN-DNS",
         verdict=REFUSE,
-        message="Cap-7 is the .az duplication/shift/cloak layer; it is not publicly typed on ICANN DNS. Internet reaches AZ domains via the four hub websites.",
+        message="Cap-7 is a mesh naming factory, not ICANN DNS. Factory records do not resolve to a hub. Internet reaches AZ domains via the four hub websites.",
         extra={
             "typed_on_icann_dns": False,
             "internet_reachable": False,
             "internet_reaches": "az-domains",
             "az_domains": az_domain_rows(),
             "anchored_by_live_nodes": True,
-            "factory_honesty": "LIVE",
+            "factory_honesty": "names-plane",
             "icann_registrar_purchase": False,
             "spec": CAP7_SHUFFLE_SPEC,
         },
@@ -928,9 +947,9 @@ def public_gateway(label: str) -> dict[str, Any]:
             row = site_record(site)
             return _verdict(
                 True,
-                "CAP7-FACTORY-LIVE",
+                "CAP7-FACTORY-CITE",
                 verdict=YES,
-                message="LIVE Cap-7 factory site (duplication/shift/cloak). Not an ICANN public door. Internet reaches AZ domains via hub HTTPS.",
+                message="Cap-7 factory site (design pair or decoy on the mesh naming factory). resolves_to_hub is false. Not an ICANN public door. Internet reaches AZ domains via hub HTTPS.",
                 extra={
                     **row,
                     "spec": CAP7_SHUFFLE_SPEC,

@@ -125,7 +125,8 @@ export async function applyUpdate(body, { method } = {}) {
     round_seed: landed.round_seed,
     node_id: landed.node_id,
     hardcoded_host: false,
-    resolves_to_hub: !!landed.land.resolves_to_hub,
+    resolves_to_hub: false,
+    design_pair_of: landed.land.design_pair_of ?? null,
     false_site: !!landed.land.false_site,
     hub_duplication: !!landed.land.hub_duplication,
     public_icann: false,
@@ -133,10 +134,10 @@ export async function applyUpdate(body, { method } = {}) {
     internet_reachable: false,
     internet_reaches: "az-domains",
     radio_phy: false,
-    hosted_update: "LIVE",
-    hosted_mcp: "LIVE",
-    public_shuffle_land_exec: "LIVE",
-    factory_honesty: "LIVE",
+    hosted_update: landed.land.hosted_update,
+    hosted_mcp: landed.land.hosted_mcp,
+    public_shuffle_land_exec: landed.land.public_shuffle_land_exec,
+    factory_honesty: landed.land.factory_honesty,
     anchored_by_live_nodes: true,
     is_live_door: false,
     channel_plane_is_vpn: false,
@@ -150,7 +151,7 @@ export async function applyUpdate(body, { method } = {}) {
 
 export function shuffleCite() {
   const law = cap7ShuffleDict();
-  return verdict(true, "CAP7-SHUFFLE-CITE", "yes", "CAP7-SHUFFLE-1.0 cite. Four real .az hub duplications, three false sites. Internet reaches AZ domains only.", {
+  return verdict(true, "CAP7-SHUFFLE-CITE", "yes", "CAP7-SHUFFLE-1.0 cite. Four hub design pairs, three decoys. Factory records do not resolve to a hub. Internet reaches AZ domains only.", {
     ...law,
     doors: {
       mcp: APP_HOST + "/mcp",
@@ -191,7 +192,7 @@ export async function ping(body, { method } = {}) {
   }
   if (b.typed_on_icann_dns || b.cap7_on_icann) {
     return verdict(false, "CAP7-NOT-ICANN-DNS", "refuse", "Cap-7 is not publicly typed on ICANN DNS. Internet reaches AZ domains via the four hub websites.", {
-      typed_on_icann_dns: false, internet_reaches: "az-domains", factory_honesty: "LIVE",
+      typed_on_icann_dns: false, internet_reaches: "az-domains", factory_honesty: "names-plane",
     });
   }
   if (b.invent_first_flag) {
@@ -283,13 +284,14 @@ export async function ping(body, { method } = {}) {
       typed_on_icann_dns: false,
       internet_reachable: false,
       internet_reaches: "az-domains",
-      resolves_to_hub: !!site.resolves_to_hub,
+      resolves_to_hub: false,
+      design_pair_of: site.design_pair_of ?? null,
       false_site: !!site.false_site,
       hub_duplication: !!site.hub_duplication,
-      hosted_update: "LIVE",
-      hosted_mcp: "LIVE",
-      public_shuffle_land_exec: "LIVE",
-      factory_honesty: "LIVE",
+      hosted_update: site.hosted_update,
+      hosted_mcp: site.hosted_mcp,
+      public_shuffle_land_exec: site.public_shuffle_land_exec,
+      factory_honesty: site.factory_honesty,
       anchored_by_live_nodes: true,
       is_live_door: false,
       channel_plane_is_vpn: false,

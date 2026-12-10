@@ -485,6 +485,12 @@ def test_incomplete_vault_cap8_first_claim_clocks_no_fan_and_factory() -> None:
     assert "NOT ICANN" in zone.zone_file()
     assert claim_clock_ready(now_s=10, last_tick_s=0)["code"] == "AZG-CLOCK-HOLD"
     law = az_generator_dict()
+    assert law["resolves_via_icann"] is False
+    assert law["scope"] == "cap7-mesh-only"
+    assert law["resolves_via_icann"] is False
+    assert law["mesh_suffix_note"] == "internal to the Cap-7 mesh, not a public suffix, never resolved via ICANN"
+    assert law["first_claim"] == "www.survivalnetwork.az"
+    assert law["tld"] == ".az"
     assert law["callable"] is False
     assert law["dns_factory"] == "cap-7-mesh-authoritative"
     assert law["public_host_pair"] == 2

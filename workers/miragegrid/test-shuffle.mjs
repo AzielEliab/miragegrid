@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import worker from "./src/index.js";
 import { BAKED_GIT_SHA, BAKED_GIT_SHA_SOURCE } from "./build/build-stamp.generated.js";
 import { resolveBuildStamp } from "./scripts/write-build-stamp.mjs";
-import { CAP7_FACTORY_SITES, FACTORY_LABELS, FALSE_SITES, REAL_HUB_DUPLICATIONS, hostedBridgeDoors, publicGateway } from "./src/cap7.js";
+import { CAP7_FACTORY_SITES, FACTORY_LABELS, FALSE_SITES, REAL_HUB_DUPLICATIONS, azDomainRows, aznetCite, cap7ShuffleDict, hostedBridgeDoors, publicGateway } from "./src/cap7.js";
 import { CONTENT_SIGNAL, DISCOVERY_LASTMOD, INDEXNOW_KEY, PUBLIC_DOORS, SITEMAP_PATHS } from "./src/discovery.js";
 import { applyUpdate, landIndex, ping, shuffleCite, shuffleSeed } from "./src/shuffle.js";
-import { applyGridShift, attachQnsCd, emptyMesh, hostedStubRefuse, meshPointer } from "../download-tracker/src/mesh.js";
+import { SEMANTIC_BRIDGE, applyGridShift, attachQnsCd, emptyMesh, hostedStubRefuse, meshPointer } from "../download-tracker/src/mesh.js";
 
 function assert(cond, label) {
   if (!cond) throw new Error(label);
@@ -29,16 +29,25 @@ assert(REAL_HUB_DUPLICATIONS.includes("azgrid") && FALSE_SITES.includes("azbooth
 const bridge = hostedBridgeDoors();
 assert(bridge.code === "BRIDGE-CAP7-SHUFFLE", "bridge code");
 assert(bridge.app_worker.status === "live-app", "app live");
-assert(bridge.honesty.factory === "LIVE", "factory live");
-assert(bridge.honesty.az_domains === "LIVE", "az domains live");
+assert(bridge.honesty.factory === "names-plane" && bridge.factory_honesty === "names-plane", "bridge factory honesty is names-plane");
+assert(bridge.cap7.every((row) => row.internet_door === null && row.public_internet_door === false), "bridge factory rows carry no internet door");
+assert(bridge.honesty.az_domains === "names-plane" && bridge.honesty.hub_sites === "LIVE" && bridge.honesty.cap7_hosted_endpoints === "names-plane", "az domains names-plane");
 assert(bridge.public_icann === false, "cap7 not icann dns");
 assert(bridge.internet_reaches === "az-domains", "internet is az domains");
 assert(bridge.false_site_count === 3, "three decoys");
 assert(bridge.real_duplication_count === 4, "four real");
 assert(bridge.radio_phy === false, "no radio");
 assert(bridge.az_domains.length === 4, "four az doors");
-assert(bridge.az_domains.every((row) => row.public_icann === true && row.internet_reachable === true), "az doors public");
-assert(publicGateway("azgrid").ok === true && publicGateway("azgrid").hub_duplication === true, "azgrid real");
+assert(bridge.az_domains.every((row) => row.hub_site_public_icann === true && row.hub_site_resolves_to_hub === true && row.display_name_resolves_via_dns === false && row.public_icann === undefined && row.hub_site_internet_reachable === true && row.hub_site_honesty === "LIVE" && row.internet_reachable === undefined && row.honesty === undefined), "az doors scope icann to the hub site");
+const hubNames = ["AZ.AzielEliab.aziel", "AZ.AzielCorpusLibrary.aziel", "AZ.Godlock.aziel", "AZ.HeDidntJump.aziel"];
+assert(JSON.stringify(azDomainRows().map((row) => row.display_name)) === JSON.stringify(hubNames), "js hub display names");
+assert(JSON.stringify(bridge.az_domains.map((row) => row.display_name)) === JSON.stringify(hubNames), "bridge hub display names");
+const aznet = aznetCite("azvault");
+assert(aznet.code === "CAP7-FACTORY-CITE" && aznet.hosted_endpoints === "names-plane" && aznet.hosted_endpoints !== "LIVE", "aznet cite hosted endpoints");
+assert(aznet.internet_door === null && aznet.public_internet_door === false, "aznet internet door null");
+assert(FACTORY_LABELS.every((label) => aznetCite(label).hosted_endpoints !== "LIVE" && aznetCite(label).internet_door === null), "every aznet cite");
+assert(publicGateway("azgrid").ok === true && publicGateway("azgrid").code === "CAP7-FACTORY-CITE" && publicGateway("azgrid").hub_duplication === true, "azgrid cite");
+assert(publicGateway("azgrid").internet_door === null && publicGateway("azbooth").internet_door === null, "factory internet door null");
 assert(publicGateway("azbooth").ok === true && publicGateway("azbooth").false_site === true, "azbooth decoy");
 assert(publicGateway("azcloak").internet_reachable === false, "cap7 not internet");
 
@@ -54,8 +63,9 @@ assert(landA.code === "CAP7-LAND", "land");
 assert(landA.land.label === landB.land.label, "same seed same land");
 assert(landA.hardcoded_host === false, "no hardcoded host");
 assert(landA.internet_reachable === false, "land not internet");
-assert(landA.factory_honesty === "LIVE", "land factory live");
-assert(typeof landA.resolves_to_hub === "boolean", "land resolve stamp");
+assert(landA.resolves_to_hub === false, "land does not resolve to a hub");
+assert(landA.factory_honesty !== "LIVE" && landA.hosted_update !== "LIVE", "land site has no LIVE stamp");
+assert(!String(landA.land.mesh_name).includes(".az"), "land mesh name has no .az suffix");
 const seen = new Set();
 for (let i = 0; i < 32; i++) {
   const s = await shuffleSeed({ round_id: "round-" + i });
@@ -69,7 +79,7 @@ const upd = await applyUpdate({ node_id: "node-07", prev: "p", lockset: "l" });
 assert(upd.code === "CAP7-UPDATE" && upd.phase === "update", "update hop");
 assert(upd.update_endpoint === update.update_endpoint, "same land update");
 assert(upd.internet_reachable === false, "update not internet");
-assert(upd.hosted_update === "LIVE", "update hosted live");
+assert(upd.resolves_to_hub === false && upd.hosted_update !== "LIVE", "update does not resolve or stamp LIVE");
 const wait = await applyUpdate({ node_id: "node-07" });
 assert(wait.continue === true && wait.phase === "ping", "update waits on land");
 
@@ -92,7 +102,49 @@ const br = await call("/bridge");
 assert(br.status === 200, "bridge http");
 const brBody = await br.json();
 assert(brBody.code === "BRIDGE-CAP7-SHUFFLE", "bridge live");
+assert(brBody.factory_honesty === "names-plane" && brBody.factory_honesty !== "LIVE", "bridge envelope names-plane");
 assert(brBody.doors.shuffle.includes("/v1/shuffle"), "shuffle door");
+const shuffleRes = await call("/v1/shuffle");
+const shuffleBody = await shuffleRes.json();
+assert(shuffleRes.status === 200 && shuffleBody.factory_honesty === "names-plane", "shuffle envelope names-plane");
+const citeRes = await call("/cite.json");
+const citeBody = await citeRes.json();
+assert(citeRes.status === 200 && citeBody.factory_honesty === "names-plane" && citeBody.hosted_update === "names-plane" && citeBody.hosted_update !== "LIVE" && citeBody.hosted_update_means === "control-plane names coordination on this Worker; not a public ICANN or DNS publish", "cite.json names-plane");
+const skillRes = await call("/v1/skill");
+const skillText = await skillRes.text();
+assert(skillRes.status === 200 && skillText.includes("resolves_to_hub false") && !skillText.includes("three decoys. LIVE"), "skill does not call the roster LIVE");
+const azName = /(?:^|[^A-Za-z0-9])(?:[A-Za-z0-9-]+\.)+az(?![A-Za-z0-9])/i;
+assert(shuffleBody.hosted_update !== "LIVE" && shuffleBody.hosted_mcp !== "LIVE" && shuffleBody.hosted_endpoints !== "LIVE", "shuffle hosted fields not LIVE");
+const cap7Res = await call("/v1/cap7");
+const cap7Body = await cap7Res.json();
+assert(cap7Res.status === 200 && cap7Body.factory_honesty === "names-plane" && cap7Body.factory_honesty !== "LIVE", "cap7 roster factory honesty");
+assert(cap7Body.sites.every((row) => row.internet_door == null && !Object.keys(row).some((key) => key.startsWith("immutable"))), "cap7 rows have no immutable key");
+const doctorRes = await call("/v1/doctor");
+const doctorBody = await doctorRes.json();
+assert(doctorRes.status === 200 && doctorBody.factory_honesty === "names-plane" && doctorBody.factory_honesty !== "LIVE", "doctor factory honesty");
+const llmsRes = await call("/llms.txt");
+const llmsText = await llmsRes.text();
+const openapiRes = await call("/openapi.json");
+const openapiText = await openapiRes.text();
+for (const [label, text] of [["llms", llmsText], ["openapi", openapiText], ["skill", skillText], ["home", html], ["shuffle", JSON.stringify(shuffleBody)], ["cite", JSON.stringify(citeBody)]]) {
+  assert(!azName.test(text), label + " emits a .az name");
+  assert(!text.includes("Factory honesty is LIVE"), label + " factory honesty LIVE prose");
+}
+const azToken = /(?<![A-Za-z0-9])\.az(?![A-Za-z0-9])/i;
+assert(!azToken.test(llmsText) && !azName.test(llmsText), "llms emits .az");
+assert(!azToken.test(openapiText) && !azName.test(openapiText), "openapi emits .az");
+assert(!azToken.test(html) && !azName.test(html), "index emits .az");
+const bridgeJson = await (await call("/bridge.json")).json();
+const v1Bridge = await (await call("/v1/bridge")).json();
+for (const [label, body] of [["bridge", brBody], ["bridge.json", bridgeJson], ["v1/bridge", v1Bridge], ["cite.json", citeBody], ["hub rows", azDomainRows()]]) {
+  const packed = JSON.stringify(body);
+  assert(!azToken.test(packed) && !azName.test(packed), label + " public door emits .az");
+  assert(!packed.includes("hash_linked"), label + " hash_linked");
+}
+const readme = readFileSync(new URL("./README.md", import.meta.url), "utf8");
+const cap7Row = readme.split("\n").find((line) => line.startsWith("| `GET /v1/cap7`"));
+assert(cap7Row && cap7Row.includes("names-plane") && !cap7Row.includes("LIVE"), "readme cap7 row names-plane");
+assert(!readme.includes("LIVE factory cite"), "readme factory cite is not LIVE");
 
 const pingRes = await call("/v1/shuffle/ping", {
   method: "POST",
@@ -105,7 +157,8 @@ assert(pingBody.code === "CAP7-LAND", "worker ping land " + pingBody.code);
 const slot = await call("/cap7/azcloak");
 assert(slot.status === 200, "factory cite live");
 const slotBody = await slot.json();
-assert(slotBody.internet_reachable === false && slotBody.factory_honesty === "LIVE", "cloak factory live not icann");
+assert(slotBody.internet_reachable === false && slotBody.resolves_to_hub === false && slotBody.factory_honesty !== "LIVE", "cloak factory does not resolve or stamp LIVE");
+assert(slotBody.public_icann === false && !String(slotBody.mesh_name).includes(".az"), "cloak factory is not icann and has no .az suffix");
 const livePair = await call("/cap7/azgrid");
 assert(livePair.status === 200, "azgrid factory live");
 
@@ -131,7 +184,7 @@ const updRes = await call("/v1/shuffle/update", {
 const updBody = await updRes.json();
 assert(updRes.status === 200 && updBody.code === "CAP7-UPDATE", "worker update " + updBody.code);
 assert(updBody.internet_reachable === false, "worker update not internet");
-assert(updBody.hosted_update === "LIVE", "worker update live");
+assert(updBody.resolves_to_hub === false && updBody.hosted_update !== "LIVE", "worker update does not resolve or stamp LIVE");
 const getUpd = await call("/v1/shuffle/update");
 const getUpdBody = await getUpd.json();
 assert(getUpd.status === 403 && getUpdBody.code === "MESH-GET-NO-ENABLE", "GET update refuses");
@@ -159,10 +212,10 @@ assert(stamped.enabled === true, "enabled status preserved");
 assert(stamped.channel_plane_is_vpn === false, "overlay not vpn");
 assert(stamped.second_door === false, "overlay no second door");
 assert(stamped.open_proxy === false, "overlay no open proxy");
-assert(stamped.hosted_endpoints === "LIVE", "overlay hosted endpoints live");
-assert(stamped.factory_honesty === "LIVE", "overlay factory live");
+assert(stamped.hosted_endpoints === "names-plane" && stamped.hosted_update === "names-plane" && stamped.hosted_mcp === "names-plane", "overlay hosted fields names-plane");
+assert(stamped.factory_honesty === "names-plane" && stamped.factory_honesty !== "LIVE", "overlay factory names-plane");
 assert(stamped.factory_honesty_plane === "names-plane", "factory live is names plane");
-assert(stamped.cap7_hosted_endpoints === "live" && stamped.public_icann === false && stamped.icann_dns_publish === false, "hosted endpoints live is not icann");
+assert(stamped.cap7_hosted_endpoints === "names-plane" && stamped.public_icann === false && stamped.icann_dns_publish === false, "hosted endpoints names-plane is not icann");
 assert(stamped.mesh_node_live === true && stamped.alt_internet === true && stamped.packet_path === true, "qnm flags on");
 assert(stamped.alt_internet_live === true && stamped.packet_path_live === true, "qnm live flags");
 assert(stamped.cap7_public_icann === false && stamped.cap7_public_egress === false && stamped.packet_forwarding === false, "cap7 icann egress stay false");
@@ -174,11 +227,14 @@ assert(stamped.aznet_payload_host === false, "overlay no aznet payload host");
 const applyShift = applyGridShift({ name: "foo.az" });
 assert(applyShift.ok === false && applyShift.code === "MGS-NO-HOSTED-APPLY", "hosted grid-shift apply refuses " + applyShift.code);
 
-assert(updBody.hosted_update === "LIVE", "update hosted LIVE");
+assert(updBody.hosted_update !== "LIVE" && updBody.resolves_to_hub === false, "update hosted is not a LIVE stamp");
 assert(updBody.channel_plane_is_vpn === false, "update not vpn");
 assert(updBody.second_door === false, "update no second door");
-assert(landA.public_shuffle_land_exec === "LIVE", "land exec LIVE");
-assert(bridge.honesty.hosted_update === "LIVE", "bridge hosted update live");
+assert(landA.public_shuffle_land_exec !== "LIVE", "land exec is not a LIVE stamp");
+assert(bridge.honesty.hosted_update === "names-plane" && bridge.honesty.hosted_mcp === "names-plane" && bridge.hosted_mcp !== "LIVE", "bridge hosted fields names-plane");
+assert(azDomainRows().every((row) => row.no_rewrite_after_hub_down === true && !Object.keys(row).some((key) => key.startsWith("immut") || key === "hash_linked")), "hub no_rewrite stays true");
+assert(cap7ShuffleDict().public_index_suffix === ".aziel" && hostedBridgeDoors().public_index_suffix === ".aziel" && SEMANTIC_BRIDGE.public_index_suffix === ".aziel", "public index suffix");
+assert(hostedBridgeDoors().honesty.cap7_hosted_endpoints === "names-plane", "cap7 hosted endpoints names-plane");
 assert(bridge.channel_plane_is_vpn === false, "bridge not vpn");
 
 const vpnLie = await ping({ node_id: "node-01", round_id: "r1", channel_plane_is_vpn: true });
@@ -253,7 +309,15 @@ assert(sidenetBody.code === "AZN-CAP7-CITE", "aznet code");
 assert(sidenetBody.naming_lock === "sidenet=AZnet", "naming lock");
 assert(sidenetBody.browser_name === "AZ Browser" && sidenetBody.pairs_with.join("|") === "AZnet|AZ Browser", "pair display names");
 assert(sidenetBody.l0_public_path_changed === false, "l0 unchanged");
-assert(sidenetBody.l0.az_domains_public_icann === true, "l0 az domains stay public");
+assert(sidenetBody.l0.hub_site_public_icann === true && sidenetBody.l0.internet_reaches === "hub-websites" && sidenetBody.l0.az_domains_public_icann === undefined, "l0 hub sites stay public");
+function rejectAzDomainIcannKey(value, label) {
+  if (!value || typeof value !== "object") return;
+  for (const [key, item] of Object.entries(value)) {
+    assert(!/^az_domains?_public_icann$/.test(key), label + " serves " + key);
+    rejectAzDomainIcannKey(item, label);
+  }
+}
+rejectAzDomainIcannKey(sidenetBody, "/v1/aznet");
 assert(sidenetBody.public_icann === false, "aznet pair not icann");
 assert(sidenetBody.callable === false, "generator not callable");
 assert(sidenetBody.runs_aznet_engine === false, "does not run aznet engine");
@@ -347,7 +411,9 @@ assert(landA.land.shift_stack.includes("cap7-egress"), "cap7 egress slot");
 assert(landA.land.cap7_egress && landA.land.cap7_egress.status === "live" && landA.land.cap7_egress.hosted === true && landA.land.cap7_egress.live === true, "cap7 egress live");
 assert(landA.land.cap7_egress.packet_forwarding === false && landA.land.cap7_egress.ip_exit === false, "cap7 egress not ip");
 assert(landA.land.planned_egress.former_label === "planned-egress", "former planned label");
-assert(landA.land.resolves_to_hub_means === "design-pair-not-public-dns" || landA.land.resolves_to_hub_means === "decoy-not-a-hub-pair", "resolve means");
+assert(landA.land.resolves_to_hub === false, "land record does not resolve");
+assert(landA.land.resolves_to_hub_means === "mesh-naming-factory-not-icann-dns", "resolve means");
+assert(landA.land.factory_honesty !== "LIVE" && !JSON.stringify(landA.land).includes("\"LIVE\""), "land record has no LIVE stamp");
 
 const egress = await call("/v1/egress");
 assert(egress.status === 200, "egress cite");
@@ -535,7 +601,7 @@ assert(!healthLiveBody.planned.fraggate_stubs.includes("geo-target"), "geo not s
 assert(healthLiveBody.cap7_control_plane.geo_target === true && healthLiveBody.cap7_control_plane.session_stick === true && healthLiveBody.cap7_control_plane.egress_rotate === true, "health trio");
 assert(healthLiveBody.cap7_control_plane.live === true && healthLiveBody.cap7_control_plane.public_icann === false, "pre-existing control plane live");
 assert(healthLiveBody.public_icann === false && healthLiveBody.packet_forwarding === false && healthLiveBody.azvpn === false, "health locks");
-assert(healthLiveBody.cap7_live === true && healthLiveBody.cap7_factory_live === true && healthLiveBody.factory_honesty_live === true, "health names-plane factory live");
+assert(healthLiveBody.cap7_live === true && healthLiveBody.cap7_factory_live === true && healthLiveBody.factory_honesty === "names-plane" && healthLiveBody.factory_honesty_live !== true, "health factory honesty names-plane");
 assert(healthLiveBody.cap7_registrar_live === false && healthLiveBody.paid_registrar === false && healthLiveBody.public_icann === false, "health registrar icann stay false");
 assert(healthLiveBody.cap7_names_only === true && healthLiveBody.cap7_names_are_not_icann === true && healthLiveBody.cap7_is_mesh_dns_factory === true, "health names only not icann");
 assert(healthLiveBody.public_egress_ip === false && healthLiveBody.packet_forwarding === false, "health no public egress");
@@ -555,7 +621,7 @@ const healthStamped = await healthStampedRes.json();
 assert(healthStampedRes.status === 200 && healthStamped.tip === probeSha && healthStamped.git_sha === probeSha, "health tip from GIT_SHA");
 assert(healthStamped.git_sha_source === "deploy_var" && healthStamped.git_sha_tracks_deployed_tip === true, "health deploy_var");
 assert(healthStamped.version_id === probeVersion && healthStamped.version_id_source === "cf_version_metadata", "health version metadata");
-assert(healthStamped.cap7_live === true && healthStamped.cap7_factory_live === true && healthStamped.factory_honesty_live === true, "stamped health names-plane live");
+assert(healthStamped.cap7_live === true && healthStamped.cap7_factory_live === true && healthStamped.factory_honesty === "names-plane" && healthStamped.factory_honesty_live !== true, "stamped health names-plane");
 assert(healthStamped.public_icann === false && healthStamped.paid_registrar === false && healthStamped.cap7_registrar_live === false, "stamped health not icann registrar");
 const bogus = await worker.fetch(
   new Request("https://miragegrid.vibelock.workers.dev/v1/health", { headers: { "user-agent": "Mozilla/5.0" } }),
@@ -588,8 +654,8 @@ assert(mcpBody.code === "MG-PUBLIC-MCP-CITE", "mcp code " + mcpBody.code);
 assert(mcpBody.is_live_door === false && mcpBody.second_door === false, "mcp not exec door");
 assert(mcpBody.cap7_entity === "TBD" && mcpBody.domain_purchase === "held", "mcp operator hold");
 assert(mcpBody.register_policy === "free-only" && mcpBody.paid_registrar === false, "mcp free only");
-assert(mcpBody.cap7_live === true && mcpBody.cap7_factory_live === true && mcpBody.factory_honesty_live === true, "mcp names-plane factory live");
-assert(mcpBody.factory_honesty === "LIVE" && mcpBody.factory_honesty_plane === "names-plane", "mcp factory honesty plane");
+assert(mcpBody.cap7_live === true && mcpBody.cap7_factory_live === true && mcpBody.factory_honesty_live !== true, "mcp factory honesty live flag off");
+assert(mcpBody.factory_honesty === "names-plane" && mcpBody.factory_honesty_plane === "names-plane", "mcp factory honesty plane");
 assert(mcpBody.cap7_names_only === true && mcpBody.cap7_names_are_not_icann === true && mcpBody.cap7_is_mesh_dns_factory === true, "mcp names are not icann");
 assert(mcpBody.hosted_mcp === "cite" && mcpBody.hosted_mcp_live === false, "mcp cite not exec");
 assert(mcpBody.public_icann === false && mcpBody.cap7_public_icann === false && mcpBody.cap7_registrar_live === false, "mcp not icann registrar");
@@ -604,11 +670,12 @@ const landPub = await call("/land?round_id=ship-round&node_id=node-01");
 assert(landPub.status === 200, "land public");
 const landPubBody = await landPub.json();
 assert(landPubBody.code === "CAP7-LAND" && landPubBody.public_path === "/land", "land public path");
-assert(landPubBody.cap7_live === true && landPubBody.cap7_factory_live === true && landPubBody.factory_honesty_live === true, "land names-plane factory live");
+assert(landPubBody.cap7_live === true && landPubBody.cap7_factory_live === true && landPubBody.factory_honesty_live !== true, "land factory honesty live flag off");
 assert(landPubBody.public_shuffle_land_exec === false && landPubBody.cap7_registrar_live === false, "land exec and registrar stay false");
 assert(landPubBody.register_policy === "free-only" && landPubBody.paid_registrar === false, "land free only");
-assert(landPubBody.factory_honesty === "LIVE" && landPubBody.factory_honesty_plane === "names-plane", "land factory honesty plane");
-assert(landPubBody.land && landPubBody.land.factory_honesty === "LIVE" && landPubBody.land.factory_honesty_live === true, "land nested factory live");
+assert(landPubBody.factory_honesty === "names-plane" && landPubBody.factory_honesty_plane === "names-plane", "land factory honesty plane");
+assert(landPubBody.land && landPubBody.land.resolves_to_hub === false && landPubBody.land.factory_honesty !== "LIVE", "land nested record does not resolve or stamp LIVE");
+assert(landPubBody.land.factory_honesty_live !== true && !String(landPubBody.land.mesh_name).includes(".az"), "land nested record has no live or .az stamp");
 assert(landPubBody.land.factory_honesty_plane === "names-plane" && landPubBody.land.cap7_names_only === true && landPubBody.land.cap7_names_are_not_icann === true, "land nested names plane");
 assert(landPubBody.land.honesty_public === "cite", "land site public path stays cite");
 assert(landPubBody.land.public_icann === false && landPubBody.land.icann_dns_publish === false && landPubBody.land.cap7_public_egress === false, "land site not icann");
@@ -617,7 +684,7 @@ assert(landPubBody.cap7_public_icann === false && landPubBody.public_egress_ip =
 const landSites = await call("/land?node_id=node-01");
 const landSitesBody = await landSites.json();
 assert(Array.isArray(landSitesBody.sites) && landSitesBody.sites.length === 7, "land sites roster");
-assert(landSitesBody.sites.every((row) => row.factory_honesty === "LIVE" && row.factory_honesty_live === true && row.factory_honesty_plane === "names-plane"), "land sites names-plane factory live");
+assert(landSitesBody.sites.every((row) => row.resolves_to_hub === false && row.factory_honesty !== "LIVE" && row.factory_honesty_live !== true && row.factory_honesty_plane === "names-plane" && !String(row.mesh_name).includes(".az")), "land sites do not resolve and do not stamp LIVE or .az");
 assert(landSitesBody.sites.every((row) => row.cap7_live === true && row.cap7_factory_live === true && row.cap7_registrar_live === false), "land sites factory live registrar false");
 assert(landSitesBody.sites.every((row) => row.honesty_public === "cite" && row.public_icann === false && row.cap7_public_icann === false && row.icann_dns_publish === false), "land sites cite path not icann");
 assert(landSitesBody.cap7_live === true && landSitesBody.cap7_registrar_live === false && landSitesBody.cap7_names_are_not_icann === true, "land names-plane live not icann");
@@ -642,7 +709,7 @@ assert(landGetPlant.status === 403 && (await landGetPlant.json()).code === "MESH
 const attestGet = await call("/attest");
 assert(attestGet.status === 200, "attest cite");
 const attestGetBody = await attestGet.json();
-assert(attestGetBody.code === "MG-ATTEST-CITE" && attestGetBody.attest.syntactic_only === true, "attest cite");
+assert(attestGetBody.code === "MG-ATTEST-CITE" && attestGetBody.attest.syntactic_only === true && attestGetBody.factory_honesty === "names-plane", "attest cite");
 assert(attestGetBody.attest.chainlock_verify === "SLOT", "attest chainlock slot");
 const attestBad = await call("/attest", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
 assert(attestBad.status === 400 && (await attestBad.json()).code === "MG-ATTEST-NEED-PROOF", "attest need proof");

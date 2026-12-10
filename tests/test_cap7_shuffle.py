@@ -5,7 +5,9 @@ Author: Aziel Eliab only.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
+from typing import Any, Mapping
 
 from miragegrid.cap7_shuffle import (
     APP_WORKER_HOST,
@@ -22,8 +24,10 @@ from miragegrid.cap7_shuffle import (
     hosted_bridge_doors,
     land_index,
     land_site,
+    outlast_honesty,
     ping,
     public_gateway,
+    site_record,
     refuse_hardcoded_host,
     shuffle_cite,
     shuffle_seed,
@@ -36,6 +40,256 @@ APP_CFG = (ROOT / "workers/miragegrid/wrangler.jsonc").read_text(encoding="utf-8
 APP_INDEX = (ROOT / "workers/miragegrid/src/index.js").read_text(encoding="utf-8")
 APP_CAP7 = (ROOT / "workers/miragegrid/src/cap7.js").read_text(encoding="utf-8")
 APP_SHUFFLE = (ROOT / "workers/miragegrid/src/shuffle.js").read_text(encoding="utf-8")
+
+HUB_ROWS = (
+    {
+        "display_name": "AZ.AzielEliab.aziel",
+        "mirror_host": "azieleliab.com",
+        "canonical_hub": "https://www.azieleliab.com/",
+    },
+    {
+        "display_name": "AZ.AzielCorpusLibrary.aziel",
+        "mirror_host": "azielcorpuslibrary.net",
+        "canonical_hub": "https://www.azielcorpuslibrary.net/",
+    },
+    {
+        "display_name": "AZ.Godlock.aziel",
+        "mirror_host": "godlock.uk",
+        "canonical_hub": "https://godlock.uk/",
+    },
+    {
+        "display_name": "AZ.HeDidntJump.aziel",
+        "mirror_host": "hedidntjump.com",
+        "canonical_hub": "https://hedidntjump.com/",
+    },
+)
+DESIGN_PAIRS = {
+    "azgrid": "https://www.azieleliab.com/",
+    "azcloak": "https://godlock.uk/",
+    "azvault": "https://www.azielcorpuslibrary.net/",
+    "azshift": "https://hedidntjump.com/",
+}
+# A .az suffix stamp is the TLD boundary, not the letters inside azieleliab.
+_AZ_SUFFIX = re.compile(r"\.az(?![A-Za-z0-9])", re.IGNORECASE)
+
+
+def _strings(value: Any) -> list[str]:
+    found: list[str] = []
+    if isinstance(value, str):
+        found.append(value)
+    elif isinstance(value, Mapping):
+        for item in value.values():
+            found.extend(_strings(item))
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            found.extend(_strings(item))
+    return found
+
+
+def _assert_factory_record(record: Mapping[str, Any]) -> None:
+    """A Cap-7 site record never resolves, and never carries LIVE or a .az suffix."""
+    assert record.get("resolves_to_hub") is False
+    assert record.get("public_icann") is not True
+    assert record.get("internet_door") is None
+    assert record.get("public_internet_door") is False
+    door_note = str(record.get("internet_door_note") or "")
+    assert door_note
+    assert "http" not in door_note
+    for host in ("azieleliab.com", "azielcorpuslibrary.net", "godlock.uk", "hedidntjump.com"):
+        assert host not in door_note
+    assert record.get("packet_forwarding") is False
+    assert record.get("decryption_complete") is not True
+    assert record.get("paid_registrar") is not True
+    mesh = str(record.get("mesh_name") or "")
+    assert mesh
+    assert _AZ_SUFFIX.search(mesh) is None
+    blob = _strings(record)
+    assert not any(item == "LIVE" for item in blob)
+    stamped = [item for item in blob if _AZ_SUFFIX.search(item)]
+    assert stamped == []
+    label = record.get("label")
+    if label in DESIGN_PAIRS:
+        assert record.get("design_pair_of") == DESIGN_PAIRS[label]
+        assert record.get("hub_duplication") is True
+    elif label in FALSE_SITES:
+        assert record.get("design_pair_of") is None
+        assert record.get("false_site") is True
+
+
+def test_factory_records_do_not_resolve_or_stamp() -> None:
+    for site in CAP7_FACTORY_SITES:
+        _assert_factory_record(site_record(site))
+    for row in cap7_roster():
+        _assert_factory_record(row)
+    for row in cap7_shuffle_dict()["sites"]:
+        _assert_factory_record(row)
+    cite = shuffle_cite()
+    for row in cite["sites"]:
+        _assert_factory_record(row)
+    doors = hosted_bridge_doors()
+    for row in doors["cap7"]:
+        _assert_factory_record(row)
+    for label in FACTORY_LABELS:
+        gate = public_gateway(label)
+        assert gate["ok"] is True
+        assert gate["resolves_to_hub"] is False
+        assert gate["public_icann"] is False
+        assert gate["factory_honesty"] != "LIVE"
+        assert ".az" not in str(gate["mesh_name"])
+        _assert_factory_record({key: value for key, value in gate.items() if key not in {"code", "verdict", "message", "az_domains", "spec"}})
+        for hub in gate["az_domains"]:
+            assert hub["cap7"] is False
+            assert hub["hub_site_public_icann"] is True
+            assert hub["hub_site_resolves_to_hub"] is True
+            assert hub["display_name_resolves_via_dns"] is False
+    for i in range(16):
+        landed = ping(node_id="node-01", round_id=f"factory-{i}")
+        assert landed["resolves_to_hub"] is False
+        assert landed["factory_honesty"] != "LIVE"
+        assert landed["hosted_update"] != "LIVE"
+        assert landed["hosted_mcp"] != "LIVE"
+        assert landed["public_shuffle_land_exec"] != "LIVE"
+        assert ".az" not in str(landed["factory_honesty"])
+        _assert_factory_record(landed["land"])
+        updated = apply_update(node_id="node-01", prev=f"prev-{i}", lockset=f"lock-{i}")
+        assert updated["resolves_to_hub"] is False
+        assert updated["hosted_update"] != "LIVE"
+        assert updated["factory_honesty"] != "LIVE"
+        _assert_factory_record(updated["land"])
+    waiting = ping(node_id="node-01")
+    for row in waiting["sites"]:
+        _assert_factory_record(row)
+
+
+def test_hub_rows_stay_public_icann_resolves() -> None:
+    rows = az_domain_rows()
+    assert len(rows) == 4
+    for row, expected in zip(rows, HUB_ROWS):
+        assert row["display_name"] == expected["display_name"]
+        assert row["mirror_host"] == expected["mirror_host"]
+        assert row["canonical_hub"] == expected["canonical_hub"]
+        assert row["internet_url"] == expected["canonical_hub"]
+        assert row["hub_site_public_icann"] is True
+        assert row["hub_site_resolves_to_hub"] is True
+        assert row["display_name_resolves_via_dns"] is False
+        assert "public_icann" not in row
+        assert "resolves_to_hub" not in row
+        assert row["hub_site_internet_reachable"] is True
+        assert row["hub_site_honesty"] == "LIVE"
+        assert "internet_reachable" not in row
+        assert "honesty" not in row
+        assert row["cap7"] is False
+        assert row["no_rewrite_after_hub_down"] is True
+        assert not any(str(key).startswith("immutable") for key in row)
+        assert row["mirror_host"] in {
+            "azieleliab.com",
+            "azielcorpuslibrary.net",
+            "godlock.uk",
+            "hedidntjump.com",
+        }
+    for row in cap7_roster():
+        assert row["public_icann"] is False
+        assert row["resolves_to_hub"] is False
+        assert row["canonical_hub"] in {item["canonical_hub"] for item in HUB_ROWS}
+
+
+def test_hub_rows_do_not_emit_az_token() -> None:
+    for row in az_domain_rows():
+        _assert_no_public_az("hub row", row)
+
+
+def test_worker_readme_cap7_row_is_names_plane() -> None:
+    text = (ROOT / "workers/miragegrid/README.md").read_text(encoding="utf-8")
+    row = next(line for line in text.splitlines() if line.startswith("| `GET /v1/cap7`"))
+    assert "names-plane" in row
+    assert "LIVE" not in row
+    assert "LIVE factory cite" not in text
+
+
+def test_public_index_suffix_is_aziel() -> None:
+    """M7/M15: every public cite field stays .aziel."""
+    from miragegrid.semantic_bridge import cap7_bridge_cite, hosted_bridge_document, semantic_bridge_dict
+
+    for label, value in (
+        ("shuffle", cap7_shuffle_dict()["public_index_suffix"]),
+        ("doors", hosted_bridge_doors()["public_index_suffix"]),
+        ("law", semantic_bridge_dict()["public_index_suffix"]),
+        ("cite", cap7_bridge_cite()["public_index_suffix"]),
+        ("bridge", hosted_bridge_document()["public_index_suffix"]),
+    ):
+        assert value == ".aziel", label
+
+
+def test_outlast_honesty_is_names_plane_not_live() -> None:
+    law = outlast_honesty()
+    assert law["factory_honesty"] == "names-plane"
+    for key in ("hosted_endpoints", "hosted_update", "hosted_mcp", "public_shuffle_land_exec"):
+        assert law[key] == "names-plane"
+        assert law[key] != "LIVE"
+    blob = _strings(law)
+    assert not any(item == "LIVE" for item in blob)
+
+
+_PUBLIC_AZ_NAME = re.compile(r"(?i)(?<![A-Za-z0-9])(?:[A-Za-z0-9-]+\.)+az(?![A-Za-z0-9])")
+_PUBLIC_AZ_TOKEN = re.compile(r"(?i)(?<![A-Za-z0-9])\.az(?![A-Za-z0-9])")
+
+
+def _json_bits(value: Any) -> list[str]:
+    found: list[str] = []
+    if isinstance(value, str):
+        found.append(value)
+    elif isinstance(value, Mapping):
+        for key, item in value.items():
+            found.append(str(key))
+            found.extend(_json_bits(item))
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            found.extend(_json_bits(item))
+    return found
+
+
+def _assert_no_public_az(label: str, value: Any) -> None:
+    hits = [item for item in _json_bits(value) if _PUBLIC_AZ_TOKEN.search(item)]
+    assert hits == [], (label, hits[:4])
+    assert "hash_linked" not in _json_bits(value)
+
+
+def test_public_index_text_does_not_emit_az_names() -> None:
+    """Public index text uses .aziel. Cap-7 mesh records stay internal.
+
+    /v1/mesh/az-generator is exempt: Aziel has not decided whether that
+    internal factory cite may keep the mesh suffix on a public endpoint.
+    """
+    from miragegrid.semantic_bridge import hosted_bridge_document, named_mesh_entry, NAMED_MESH_SITES
+
+    paths = (
+        ROOT / "SKILL.md",
+        ROOT / "README.md",
+        ROOT / "workers/miragegrid/README.md",
+        ROOT / "workers/download-tracker/README.md",
+    )
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        found = _PUBLIC_AZ_NAME.findall(text)
+        assert found == [], (path.name, found)
+    for row in az_domain_rows():
+        assert row["no_rewrite_after_hub_down"] is True
+        assert row["display_name"].endswith(".aziel")
+        assert not any("hash_linked" in str(key) or str(key).startswith("immut") for key in row)
+        _assert_no_public_az("hub row", row)
+        assert row["mirror_host"] in {
+            "azieleliab.com",
+            "azielcorpuslibrary.net",
+            "godlock.uk",
+            "hedidntjump.com",
+        }
+    entry = named_mesh_entry(NAMED_MESH_SITES[0], suffix=".aziel")
+    assert entry["suffix_order"] == [".aziel", "pivot"]
+    assert "hash_linked" not in entry
+    assert not any(str(key).startswith("immut") for key in entry)
+    door = hosted_bridge_document()
+    assert door["suffix_order"] == [".aziel", "pivot"]
+    _assert_no_public_az("hosted bridge", door)
 
 
 def test_seven_different_factory_names_not_hubs() -> None:
@@ -69,8 +323,12 @@ def test_sites_inherit_hub_dna_only() -> None:
         assert row["public_icann"] is False
         assert row["typed_on_icann_dns"] is False
         assert row["internet_reachable"] is False
-        assert row["factory_honesty"] == "LIVE"
-        assert row["hosted_update"] == "LIVE"
+        assert row["resolves_to_hub"] is False
+        assert row["public_icann"] is False
+        assert row["factory_honesty"] == "names-plane"
+        assert row["hosted_update"] == "names-plane"
+        assert row["honesty_public"] != "LIVE"
+        assert ".az" not in str(row["mesh_name"])
         assert row["anchored_by_live_nodes"] is True
         assert row["radio_phy"] is False
         assert row["fifth_product"] is False
@@ -80,8 +338,9 @@ def test_sites_inherit_hub_dna_only() -> None:
     by_label = {r["label"]: r for r in cap7_roster()}
     assert by_label["azgrid"]["hub_duplication"] is True
     assert by_label["azgrid"]["false_site"] is False
-    assert by_label["azgrid"]["resolves_to_hub"] is True
-    assert by_label["azgrid"]["resolves_to_hub_means"] == "design-pair-not-public-dns"
+    assert by_label["azgrid"]["resolves_to_hub"] is False
+    assert by_label["azgrid"]["resolves_to_hub_means"] == "mesh-naming-factory-not-icann-dns"
+    assert by_label["azgrid"]["design_pair_of"] == "https://www.azieleliab.com/"
     assert "miragegrid_vpn" not in by_label["azgrid"]
     assert "miragegrid-vpn" not in by_label["azgrid"]["shift_stack"]
     assert by_label["azgrid"]["shift_stack"][2] == "cap7-egress"
@@ -94,6 +353,7 @@ def test_sites_inherit_hub_dna_only() -> None:
     assert by_label["azbooth"]["false_site"] is True
     assert by_label["azbooth"]["decoy"] is True
     assert by_label["azbooth"]["resolves_to_hub"] is False
+    assert by_label["azbooth"]["design_pair_of"] is None
     assert by_label["azbooth"]["public_browser_gateway"] is True
     assert by_label["azcloak"]["public_browser_gateway"] is False
     assert sum(1 for row in cap7_roster() if row["hub_duplication"]) == 4
@@ -105,13 +365,17 @@ def test_az_domains_are_the_only_internet_doors() -> None:
     assert [row["display_name"] for row in rows] == [item["display_name"] for item in AZ_DOMAIN_DROP_INS]
     assert len(rows) == 4
     for row in rows:
-        assert row["public_icann"] is True
-        assert row["resolves_to_hub"] is True
-        assert row["internet_reachable"] is True
-        assert row["honesty"] == "LIVE"
+        assert row["hub_site_public_icann"] is True
+        assert row["hub_site_resolves_to_hub"] is True
+        assert row["display_name_resolves_via_dns"] is False
+        assert row["hub_site_internet_reachable"] is True
+        assert row["hub_site_honesty"] == "LIVE"
+        assert "internet_reachable" not in row
+        assert "honesty" not in row
         assert row["shuffle_once"] is True
         assert row["stands_alone"] is True
-        assert row["immutable_after_hub_down"] is True
+        assert row["no_rewrite_after_hub_down"] is True
+        assert not any(str(key).startswith("immutable") for key in row)
         assert row["mirrors_while_up"] is True
         assert row["anchored_by_live_nodes"] is True
         assert row["cap7"] is False
@@ -119,13 +383,14 @@ def test_az_domains_are_the_only_internet_doors() -> None:
         assert row["internet_url"] == row["canonical_hub"]
     gate = public_gateway("azgrid")
     assert gate["ok"] is True
-    assert gate["code"] == "CAP7-FACTORY-LIVE"
+    assert gate["code"] == "CAP7-FACTORY-CITE"
     assert gate["internet_reachable"] is False
     assert gate["hub_duplication"] is True
     decoy = public_gateway("azbooth")
     assert decoy["ok"] is True
     assert decoy["false_site"] is True
-    assert decoy["factory_honesty"] == "LIVE"
+    assert decoy["factory_honesty"] == "names-plane"
+    assert decoy["resolves_to_hub"] is False
     cloak = public_gateway("azcloak")
     assert cloak["ok"] is True
     assert cloak["hub_duplication"] is True
@@ -180,8 +445,10 @@ def test_update_proof_land_is_update_endpoint() -> None:
     assert upd["update_endpoint"] == out["update_endpoint"]
     assert upd["hardcoded_host"] is False
     assert upd["internet_reachable"] is False
-    assert upd["hosted_update"] == "LIVE"
-    assert upd["factory_honesty"] == "LIVE"
+    assert upd["resolves_to_hub"] is False
+    assert upd["hosted_update"] == "names-plane"
+    assert upd["factory_honesty"] == "names-plane"
+    assert upd["hosted_update"] != "LIVE"
     assert upd["update_endpoint_varies_by_land"] is False
     assert upd["land_label"] == out["land"]["label"]
     waiting = apply_update(node_id="node-07")
@@ -191,7 +458,9 @@ def test_update_proof_land_is_update_endpoint() -> None:
 
 def test_refuses_icann_hub_resolve_radio_callable() -> None:
     assert ping(public_icann=True)["ok"] is True
-    assert ping(resolves_to_hub=True)["ok"] is True
+    asked = ping(resolves_to_hub=True)
+    assert asked["ok"] is True
+    assert asked.get("resolves_to_hub") is not True
     assert ping(icann_registrar_purchase=True)["code"] == "AZG-NOT-PUBLIC-REGISTRAR"
     assert ping(cctld_purchase=True)["code"] == "AZG-NOT-PUBLIC-REGISTRAR"
     assert ping(typed_on_icann_dns=True)["code"] == "CAP7-NOT-ICANN-DNS"
@@ -211,8 +480,10 @@ def test_bridge_doors_and_app_worker_live() -> None:
     assert doors["app_worker"]["cite"] is True
     assert doors["app_worker"]["url"] == APP_WORKER_HOST
     assert doors["honesty"]["app_worker"] == "LIVE"
-    assert doors["honesty"]["factory"] == "LIVE"
-    assert doors["honesty"]["az_domains"] == "LIVE"
+    assert doors["honesty"]["factory"] == "names-plane"
+    assert doors["honesty"]["az_domains"] == "names-plane"
+    assert doors["honesty"]["hub_sites"] == "LIVE"
+    assert doors["honesty"]["cap7_hosted_endpoints"] == "names-plane"
     assert doors["internet_reaches"] == "az-domains"
     assert doors["typed_on_icann_dns"] is False
     assert doors["false_site_count"] == 3
@@ -222,24 +493,29 @@ def test_bridge_doors_and_app_worker_live() -> None:
     assert doors["radio_phy"] is False
     assert doors["channel_plane_is_vpn"] is False
     assert doors["second_door"] is False
-    assert doors["hosted_update"] == "LIVE"
-    assert doors["honesty"]["public_shuffle_land_exec"] == "LIVE"
-    assert doors["honesty"]["hosted_endpoints"] == "LIVE"
-    assert doors["hosted_mcp"] == "LIVE"
+    assert doors["hosted_update"] == "names-plane"
+    assert doors["honesty"]["public_shuffle_land_exec"] == "names-plane"
+    assert doors["honesty"]["hosted_endpoints"] == "names-plane"
+    assert doors["honesty"]["cap7_hosted_endpoints"] == "names-plane"
+    assert doors["hosted_mcp"] == "names-plane"
+    assert doors["factory_honesty"] != "LIVE"
     assert doors["anchored_by_live_nodes"] is True
     assert doors["aznet_payload_host"] is False
     assert doors["hash_receipt"]["second_receipt_door"] is False
     cloak = public_gateway("azcloak")
-    assert cloak["resolves_to_hub"] is True
+    assert cloak["resolves_to_hub"] is False
+    assert cloak["design_pair_of"] == "https://godlock.uk/"
     assert cloak["radio_phy"] is False
     assert cloak["internet_reachable"] is False
     land = ping(node_id="node-01", round_id="outlast")
-    assert land["hosted_update"] == "LIVE"
-    assert land["public_shuffle_land_exec"] == "LIVE"
+    assert land["resolves_to_hub"] is False
+    assert land["hosted_update"] == "names-plane"
+    assert land["public_shuffle_land_exec"] == "names-plane"
+    assert land["factory_honesty"] != "LIVE"
     assert land["is_live_door"] is False
     law = cap7_shuffle_dict()
     assert law["domain_anchor"] == "live-nodes"
-    assert law["factory_honesty"] == "LIVE"
+    assert law["factory_honesty"] == "names-plane"
     assert law["open_proxy"] is False
     assert law["fraggate_single_door"] is True
     cite = shuffle_cite()
@@ -294,10 +570,10 @@ def test_app_worker_wrangler_named_miragegrid() -> None:
     assert "register_policy" in pub and "free-only" in pub
     assert "cap7_live: true" in pub
     assert "cap7_factory_live: true" in pub
-    assert "factory_honesty_live: true" in pub
+    assert "factory_honesty_live: false" in pub
+    assert "factory_honesty_live: true" not in pub
     assert "cap7_live: false" not in pub
     assert "cap7_factory_live: false" not in pub
-    assert "factory_honesty_live: false" not in pub
     assert 'factory_honesty_plane: "names-plane"' in pub
     assert "cap7_is_mesh_dns_factory: true" in pub
     assert "cap7_names_only: true" in pub
@@ -316,7 +592,8 @@ def test_app_worker_wrangler_named_miragegrid() -> None:
     assert "hardcoded_host" in APP_SHUFFLE
     assert "azgrid" in APP_CAP7 and "azstandby" in APP_CAP7
     assert "radio_phy: false" in APP_CAP7
-    assert "AZ.AzielEliab.AZ" in APP_CAP7
+    assert "AZ.AzielEliab.aziel" in APP_CAP7
+    assert "immutable_after_hub_down" not in APP_CAP7
     assert "false_site" in APP_CAP7
     assert "staticlock" in APP_CAP7
     assert "factory_honesty: \"LIVE\"" in APP_CAP7 or "factory_honesty: 'LIVE'" in APP_CAP7 or 'factoryHonesty: "LIVE"' in APP_CAP7 or "LIVE" in APP_CAP7

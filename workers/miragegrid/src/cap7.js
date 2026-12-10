@@ -1,8 +1,9 @@
 /**
  * CAP7-SHUFFLE-1.0 — MirageGrid-only factory roster.
- * Cap-7 auto-generates .az hub mirrors and shifts them with
- * StaticLock + MirageGrid cloak + cap7-egress (land rotate, not packet egress).
- * Four hub mirrors, three decoys. Not a public ICANN registrar.
+ * Cap-7 is a mesh naming factory. Site records do not stamp a .az suffix,
+ * do not stamp LIVE, and do not claim resolves_to_hub.
+ * It shifts with StaticLock + MirageGrid cloak + cap7-egress (land rotate, not packet egress).
+ * Four hub design pairs, three decoys. Not a public ICANN registrar.
  * Separate from per-node .aziel slots. Not a hosted VPN. Not AZVPN.
  * Author: Aziel Eliab only.
  */
@@ -26,10 +27,10 @@ export const HUB_GODLOCK = "https://godlock.uk/";
 export const HUB_HDJ = "https://hedidntjump.com/";
 
 export const AZ_DOMAIN_DROP_INS = Object.freeze([
-  { display_name: "AZ.AzielEliab.AZ", mirror_host: "azieleliab.com", canonical_hub: HUB_AE },
-  { display_name: "AZ.AzielCorpusLibrary.AZ", mirror_host: "azielcorpuslibrary.net", canonical_hub: HUB_CORPUS },
-  { display_name: "AZ.Godlock.AZ", mirror_host: "godlock.uk", canonical_hub: HUB_GODLOCK },
-  { display_name: "AZ.HeDidntJump.AZ", mirror_host: "hedidntjump.com", canonical_hub: HUB_HDJ },
+  { display_name: "AZ.AzielEliab.aziel", mirror_host: "azieleliab.com", canonical_hub: HUB_AE },
+  { display_name: "AZ.AzielCorpusLibrary.aziel", mirror_host: "azielcorpuslibrary.net", canonical_hub: HUB_CORPUS },
+  { display_name: "AZ.Godlock.aziel", mirror_host: "godlock.uk", canonical_hub: HUB_GODLOCK },
+  { display_name: "AZ.HeDidntJump.aziel", mirror_host: "hedidntjump.com", canonical_hub: HUB_HDJ },
 ]);
 export const REAL_HUB_DUPLICATIONS = Object.freeze(["azgrid", "azcloak", "azvault", "azshift"]);
 export const FALSE_SITES = Object.freeze(["azbooth", "azflag", "azstandby"]);
@@ -47,7 +48,7 @@ export function factorySeparation() {
       public_icann: false,
       typed_on_icann_dns: false,
       registrar: false,
-      note: "Per-node .az → .aziel → pivot claim slots are not the seven Cap-7 factory names and are not a public ICANN registrar.",
+      note: "Per-node claim slots are not the seven Cap-7 factory names and are not a public ICANN registrar. The public index suffix is .aziel.",
     },
   };
 }
@@ -83,15 +84,16 @@ export function azDomainRows() {
     mirror_host: row.mirror_host,
     canonical_hub: row.canonical_hub,
     internet_url: row.canonical_hub,
-    public_icann: true,
-    resolves_to_hub: true,
-    internet_reachable: true,
-    honesty: "LIVE",
+    hub_site_public_icann: true,
+    hub_site_resolves_to_hub: true,
+    display_name_resolves_via_dns: false,
+    hub_site_internet_reachable: true,
+    hub_site_honesty: "LIVE",
     shuffle_once: true,
     pool: 4,
     mirrors_while_up: true,
     stands_alone: true,
-    immutable_after_hub_down: true,
+    no_rewrite_after_hub_down: true,
     anchored_by_live_nodes: true,
     domain_anchor: "live-nodes",
     softwares_tab: false,
@@ -211,21 +213,21 @@ export function siteRecord(site) {
   const real = REAL_HUB_DUPLICATIONS.includes(label);
   const falseSite = FALSE_SITES.includes(label);
   const path = "/cap7/" + label;
-  const drop = AZ_DOMAIN_DROP_INS.find((row) => row.canonical_hub === site.canonical_hub);
   return {
     label,
-    mesh_name: label + ".az",
+    mesh_name: label,
     role: site.role,
     design: site.design,
     canonical_hub: site.canonical_hub,
     design_of: site.design_of,
-    layer: "cap7-az-duplication",
-    generates: "auto-.az-hub-duplication",
+    design_pair_of: real ? site.canonical_hub : null,
+    layer: "cap7-mesh-factory",
+    generates: real ? "mesh-factory-design-pair" : "mesh-factory-decoy",
     hub_duplication: real,
     false_site: falseSite,
     decoy: falseSite,
-    resolves_to_hub: real,
-    resolves_to_hub_means: real ? "design-pair-not-public-dns" : "decoy-not-a-hub-pair",
+    resolves_to_hub: false,
+    resolves_to_hub_means: "mesh-naming-factory-not-icann-dns",
     public_browser_gateway: label === "azgrid" || label === "azbooth",
     name_may_change: true,
     public_icann: false,
@@ -236,12 +238,12 @@ export function siteRecord(site) {
     fifth_product: false,
     radio_phy: false,
     reach: "cap7-shift",
-    honesty_public: "LIVE",
-    factory_honesty: "LIVE",
+    honesty_public: "mesh-factory",
+    factory_honesty: "names-plane",
     factory_honesty_plane: "names-plane",
     factory_honesty_means: "control-plane names coordination; not a public ICANN or DNS publish",
     cap7_names_only: true,
-    cap7_hosted_endpoints: "live",
+    cap7_hosted_endpoints: "names-plane",
     cap7_hosted_endpoints_plane: "names-plane",
     cap7_hosted_endpoints_means: "control-plane names coordination on this Worker; not a public ICANN or DNS publish",
     icann_dns_publish: false,
@@ -254,10 +256,10 @@ export function siteRecord(site) {
     worker_path: APP_HOST + path,
     aznet_endpoint: "aznet://cap7/" + label,
     update_path: APP_HOST + "/v1/shuffle/update",
-    hosted_status: "LIVE",
-    hosted_update: "LIVE",
-    hosted_mcp: "LIVE",
-    public_shuffle_land_exec: "LIVE",
+    hosted_status: "names-plane",
+    hosted_update: "names-plane",
+    hosted_mcp: "names-plane",
+    public_shuffle_land_exec: "names-plane",
     anchored_by_live_nodes: true,
     domain_anchor: "live-nodes",
     shift_stack: SHIFT_STACK.slice(),
@@ -270,7 +272,8 @@ export function siteRecord(site) {
     azvpn: false,
     public_icann_registrar: false,
     separate_from_per_node_aziel_slots: true,
-    internet_door: drop ? drop.display_name : null,
+    internet_door: null,
+    internet_door_note: "not an internet door; this factory row does not carry a hub URL",
     is_live_door: false,
     aznet_payload_host: false,
     channel_plane_is_vpn: false,
@@ -333,12 +336,14 @@ export function cap7ShuffleDict() {
     access: { aznet: true, azbrowser: true, merge: false, naked_public_dns: false },
     app_worker: appWorker(),
     download_worker: downloadWorker(),
-    first_flag: FIRST_FLAG,
+    first_flag: "www.survivalnetwork.aziel",
+    public_index_suffix: ".aziel",
     invented_first_flag_https: false,
     canonical_hubs: [HUB_AE, HUB_CORPUS, HUB_GODLOCK, HUB_HDJ],
     named_mesh_designs: ["azcorpus", "azlibrary"],
     ...outlastHonesty(),
-    note: "Cap-7 is a mesh DNS factory: four hub mirrors and three decoys, separate from per-node .aziel slots. It shifts with StaticLock + MirageGrid cloak + cap7-egress (former label planned-egress). It is not a public ICANN registrar and not a hosted VPN. geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane: a region label, a sticky mesh node plus factory land for a TTL, and land rotation among the seven sites. They are not a public egress IP, not a Cloudflare geo-exit pool, and not packet forwarding. The update URL is this app Worker and does not vary by land label. Internet reaches AZ domains only, via hub HTTPS. Factory honesty is LIVE on the names plane (control-plane coordination). public_icann is false. That LIVE is not an ICANN or DNS publish. Live nodes anchor the factory and the AZ doors. FragGate stays THE door. vpn-hop, hop, tunnel, and mesh stay FG-STUB. Not AZVPN.",
+    factory_honesty: "names-plane",
+    note: "Cap-7 is a mesh DNS factory: four hub mirrors and three decoys, separate from per-node .aziel slots. It shifts with StaticLock + MirageGrid cloak + cap7-egress (former label planned-egress). It is not a public ICANN registrar and not a hosted VPN. geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane: a region label, a sticky mesh node plus factory land for a TTL, and land rotation among the seven sites. They are not a public egress IP, not a Cloudflare geo-exit pool, and not packet forwarding. The update URL is this app Worker and does not vary by land label. Internet reaches AZ domains only, via hub HTTPS. Factory site records return resolves_to_hub false. They do not carry a LIVE stamp or a public DNS suffix. design_pair_of keeps the hub design relationship for the four design pairs. Names-plane cite honesty stays separate from those records. public_icann is false. That cite is not an ICANN or DNS publish. Live nodes anchor the factory and the AZ doors. FragGate stays THE door. vpn-hop, hop, tunnel, and mesh stay FG-STUB. Not AZVPN.",
   };
 }
 
@@ -391,25 +396,27 @@ export function hostedBridgeDoors() {
       cap7: APP_HOST + "/v1/cap7",
       fraggate_catalog_mcp: RUNTIME + "/mcp",
     },
-    first_flag: FIRST_FLAG,
+    first_flag: "www.survivalnetwork.aziel",
+    public_index_suffix: ".aziel",
     invented_first_flag_https: false,
     honesty: {
       app_worker: "LIVE",
       download_worker: "LIVE",
-      factory: "LIVE",
-      az_domains: "LIVE",
+      factory: "names-plane",
+      az_domains: "names-plane",
+      hub_sites: "LIVE",
       cap7_icann_dns: false,
-      hosted_endpoints: "LIVE",
+      hosted_endpoints: "names-plane",
       hosted_endpoints_plane: "names-plane",
-      cap7_hosted_endpoints: "live",
+      cap7_hosted_endpoints: "names-plane",
       cap7_hosted_endpoints_plane: "names-plane",
       cap7_hosted_endpoints_means: "control-plane names coordination on this Worker; not a public ICANN or DNS publish",
       factory_plane: "names-plane",
       icann_dns_publish: false,
       public_icann: false,
-      hosted_update: "LIVE",
-      hosted_mcp: "LIVE",
-      public_shuffle_land_exec: "LIVE",
+      hosted_update: "names-plane",
+      hosted_mcp: "names-plane",
+      public_shuffle_land_exec: "names-plane",
       anchored_by_live_nodes: true,
       channel_plane_is_vpn: false,
       hosted_vpn: false,
@@ -426,6 +433,7 @@ export function hostedBridgeDoors() {
       public_egress_ip: false,
     },
     ...outlastHonesty(),
+    factory_honesty: "names-plane",
     az_generator: law.az_generator,
     note: law.note,
   };
@@ -439,7 +447,7 @@ export function publicGateway(label) {
       code: "BRIDGE-NO-PUBLIC-DNS",
       verdict: "refuse",
       yes: false,
-      message: "unknown Cap-7 factory label; mesh .az is not public ICANN DNS",
+      message: "unknown Cap-7 factory label; the mesh naming factory is not public ICANN DNS",
       public_icann: false,
       author: IDENTITY,
     };
@@ -447,10 +455,10 @@ export function publicGateway(label) {
   const row = siteRecord(site);
   return {
     ok: true,
-    code: "CAP7-FACTORY-LIVE",
+    code: "CAP7-FACTORY-CITE",
     verdict: "yes",
     yes: true,
-    message: "LIVE Cap-7 factory site on the names plane (duplication/shift/cloak). public_icann is false. Not an ICANN DNS publish. Internet reaches AZ domains via hub HTTPS.",
+    message: "Cap-7 factory site on the names plane (design pair or decoy). resolves_to_hub is false. public_icann is false. Not an ICANN DNS publish. Internet reaches AZ domains via hub HTTPS.",
     ...row,
     spec: CAP7_SHUFFLE_SPEC,
     az_domains: azDomainRows(),
@@ -473,13 +481,11 @@ export function aznetCite(label) {
   const row = siteRecord(site);
   return {
     ok: true,
-    code: "CAP7-FACTORY-LIVE",
+    code: "CAP7-FACTORY-CITE",
     verdict: "yes",
     yes: true,
-    message: "LIVE Cap-7 factory cite on the AZnet plane. Not typed on ICANN DNS. Internet reaches AZ domains via hub HTTPS.",
+    message: "Cap-7 factory cite on the AZnet plane. resolves_to_hub is false. Not typed on ICANN DNS. Internet reaches AZ domains via hub HTTPS.",
     ...row,
-    honesty_public: "LIVE",
-    factory_honesty: "LIVE",
     factory_honesty_plane: "names-plane",
     factory_honesty_means: "control-plane names coordination; not a public ICANN or DNS publish",
     cap7_names_only: true,
@@ -487,7 +493,7 @@ export function aznetCite(label) {
     icann_dns_publish: false,
     public_https: false,
     aznet_plane: true,
-    hosted_endpoints: "LIVE",
+    hosted_endpoints: "names-plane",
     aznet_payload_host: false,
     is_live_door: false,
     internet_reachable: false,

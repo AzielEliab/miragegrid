@@ -395,12 +395,13 @@ Public Plane-A hosts + the MirageGrid Worker are the AI-facing
 bridge. Internet reaches AZ domains only
 (AZ.AzielEliab.AZ, AZ.AzielCorpusLibrary.AZ, AZ.Godlock.AZ,
 AZ.HeDidntJump.AZ) via the four hub websites
-(`public_icann: true`, `resolves_to_hub: true`). Cap-7 auto-generates
-`.az` mirrors of those hubs and shifts them with StaticLock +
-MirageGrid cloak + cap7-egress. Four factory names are hub mirrors.
-Three are decoys, separate from per-node `.aziel` slots. Factory honesty
-is LIVE. Cap-7 is not a public ICANN registrar and is not typed on
-ICANN DNS. Not a VPN. Not AZVPN. geo-target, session-stick, and
+(`public_icann: true`, `resolves_to_hub: true`). Cap-7 is a mesh naming
+factory and shifts with StaticLock + MirageGrid cloak + cap7-egress.
+Four factory names are hub design pairs. Three are decoys, separate
+from per-node `.aziel` slots. Factory site records return
+`resolves_to_hub: false` and do not stamp `LIVE` or a `.az` suffix.
+`design_pair_of` keeps the hub design relationship. Cap-7 is not a
+public ICANN registrar and is not typed on ICANN DNS. Not a VPN. Not AZVPN. geo-target, session-stick, and
 egress-rotate are LIVE on the Cap-7 control plane (region label, sticky mesh, land rotate) and are not a public egress IP. Named sites azcorpus + azlibrary are designs inside
 azielcorpuslibrary.net (hash-absolute `/design-packs/*`) and stay
 `public_icann: false`. Growth-ON. CROSS-NETWORK-SURVIVAL + NO-LIE.

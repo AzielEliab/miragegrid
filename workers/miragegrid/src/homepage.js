@@ -1,6 +1,6 @@
 /**
  * MirageGrid app homepage — Cap-7 mesh-only names plane.
- * Cap-7 is the .az duplication/shift layer. Internet reaches AZ domains only.
+ * Public index suffix is .aziel. Internet reaches the hub websites.
  * Author: Aziel Eliab only.
  */
 
@@ -10,7 +10,7 @@ import { doorsFooterHtml, personEntity } from "./discovery.js";
 const TITLE = "MirageGrid — Cap-7 mesh-only DNS factory (not public DNS)";
 const SCOPE = "Mesh-only. public_icann: false. Cap-7 is a mesh DNS factory (deep-node → Node Gate), not a live ICANN or Cloudflare registrar and not a public DNS publish.";
 const MOTTO = "Nodes ping this Worker until a round lands on one Cap-7 mesh name. That land is a names-plane update label. It is not an ICANN host and not a public DNS record.";
-const BANNER = "THIS IS: the named app Worker (miragegrid). Cap-7 is a mesh DNS factory: four hub mirrors and three decoys, separate from per-node .aziel slots. Shift stack is StaticLock + MirageGrid cloak + cap7-egress. Factory honesty is LIVE on the names plane (control-plane coordination; public_icann false; not an ICANN DNS publish). geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane (region label, sticky mesh, land rotate). Cap-7 is not a public ICANN registrar and is not typed on ICANN DNS. Internet reaches AZ domains only via the hub websites. Live nodes anchor the factory and the AZ doors. Node mesh is ON (mesh_node_live, alt_internet, packet_path). AZ Generator exits FRONT Node Gate only. FragGate is THE exec door. THIS IS NOT: a VPN, an anonymity network, AZVPN, hosted packet forwarding, a public egress IP, a Cloudflare geo-exit pool, a sticky public IP, an ICANN registrar purchase of a ccTLD, a second door, or the download-tracker. Author Aziel Eliab.";
+const BANNER = "THIS IS: the named app Worker (miragegrid). Cap-7 is a mesh DNS factory: four hub mirrors and three decoys, separate from per-node .aziel slots. Shift stack is StaticLock + MirageGrid cloak + cap7-egress. Factory cite honesty is names-plane (public_icann false; not an ICANN DNS publish). The public index suffix is .aziel. geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane (region label, sticky mesh, land rotate). Cap-7 is not a public ICANN registrar and is not typed on ICANN DNS. Internet reaches AZ domains only via the hub websites. Live nodes anchor the factory and the AZ doors. Node mesh is ON (mesh_node_live, alt_internet, packet_path). AZ Generator exits FRONT Node Gate only. FragGate is THE exec door. THIS IS NOT: a VPN, an anonymity network, AZVPN, hosted packet forwarding, a public egress IP, a Cloudflare geo-exit pool, a sticky public IP, an ICANN registrar purchase of a ccTLD, a second door, or the download-tracker. Author Aziel Eliab.";
 
 export function citeDocument() {
   return {
@@ -30,7 +30,7 @@ export function citeDocument() {
     public_icann: false,
     typed_on_icann_dns: false,
     internet_reaches: "az-domains",
-    factory_honesty: "LIVE",
+    factory_honesty: "names-plane",
     anchored_by_live_nodes: true,
     radio_phy: false,
     channel_plane_is_vpn: false,
@@ -52,9 +52,11 @@ export function citeDocument() {
       public_egress_ip: false,
     },
     second_door: false,
-    hosted_update: "LIVE",
-    live_app_worker: APP_HOST,
-    live_download_worker: DOWNLOAD_HOST,
+    hosted_update: "names-plane",
+    hosted_update_plane: "names-plane",
+    hosted_update_means: "control-plane names coordination on this Worker; not a public ICANN or DNS publish",
+    app_worker: APP_HOST,
+    download_worker: DOWNLOAD_HOST,
     historical_cf_1042: "closed-by-creating-worker-miragegrid",
     shelves: "https://www.azielcorpuslibrary.net/shelves",
   };
@@ -137,7 +139,7 @@ export function renderIndexHtml() {
 
   <section class="card" id="cap7">
     <h2>Cap-7 factory sites</h2>
-    <p class="kid">Cap-7 is a mesh DNS factory: four hub mirrors and three decoys, separate from per-node <code>.aziel</code> slots. This page is <code>resolves_to_hub:false</code>. Cap-7 is not an ICANN hub resolve. Shift stack is StaticLock + cloak + cap7-egress. Not a public ICANN registrar. Not typed on ICANN DNS. Internet reaches AZ.AzielEliab.AZ, AZ.AzielCorpusLibrary.AZ, AZ.Godlock.AZ, and AZ.HeDidntJump.AZ via the hub websites. Factory honesty is LIVE on the names plane (control-plane coordination; public_icann false; not an ICANN DNS publish). Live nodes anchor both layers. Communication plane — not a packet VPN, not an anonymity network, not AZVPN. geo-target, session-stick, and egress-rotate are LIVE on this Worker. <code>POST /v1/session/sticky</code> binds a mesh node and a factory land. It is not a sticky public IP. FragGate vpn-hop / hop / tunnel / mesh stay non-executable. Softwares companion is CLEARED (public_door_ops lists geo-target, session-stick, and egress-rotate). Desk layout unchanged. Softwares count stays 42. FragGate is THE door. Cap-7 is not an ICANN registrar. AZVPN is not MirageGrid.</p>
+    <p class="kid">Cap-7 is a mesh DNS factory: four hub mirrors and three decoys, separate from per-node <code>.aziel</code> slots. This page is <code>resolves_to_hub:false</code>. Cap-7 is not an ICANN hub resolve. Shift stack is StaticLock + cloak + cap7-egress. Not a public ICANN registrar. Not typed on ICANN DNS. Internet reaches the hub websites. Public index names are AZ.AzielEliab.aziel, AZ.AzielCorpusLibrary.aziel, AZ.Godlock.aziel, and AZ.HeDidntJump.aziel. Factory cite honesty is names-plane (public_icann false; not an ICANN DNS publish). The public index suffix is .aziel. Live nodes anchor both layers. Communication plane — not a packet VPN, not an anonymity network, not AZVPN. geo-target, session-stick, and egress-rotate are LIVE on this Worker. <code>POST /v1/session/sticky</code> binds a mesh node and a factory land. It is not a sticky public IP. FragGate vpn-hop / hop / tunnel / mesh stay non-executable. Softwares companion is CLEARED (public_door_ops lists geo-target, session-stick, and egress-rotate). Desk layout unchanged. Softwares count stays 42. FragGate is THE door. Cap-7 is not an ICANN registrar. AZVPN is not MirageGrid.</p>
     <table>
       <thead><tr><th>Label</th><th>Plane</th><th>Reach</th><th>design_of</th><th>Path</th></tr></thead>
       <tbody>${rows}</tbody>

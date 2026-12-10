@@ -79,12 +79,15 @@ The factory lives **deep in the node**. It exits FRONT Node Gate only.
 Cap-7 is **not** publicly typed on ICANN DNS (`CAP7-NOT-ICANN-DNS`).
 An ICANN registrar purchase of a ccTLD still refuses. AZ domain doors
 are the public internet path (`public_icann: true`, `resolves_to_hub: true`).
+Cap-7 factory records do not inherit those two flags.
 
 ## Semantic bridge: AZ doors, not Cap-7 on ICANN
 
-Cap-7 auto-generates `.az` duplications and shifts them. Four real,
-three false sites. Factory honesty is **LIVE**. Internet reaches AZ
-domains only, via the four hub websites. Live nodes anchor both.
+Cap-7 is a mesh naming factory. Factory site records do not stamp a
+`.az` suffix, do not stamp `LIVE`, and return `resolves_to_hub: false`.
+`design_pair_of` keeps the hub design relationship. Four design pairs,
+three decoys. Internet reaches AZ domains only, via the four hub
+websites. Live nodes anchor both.
 
 Refuse:
 

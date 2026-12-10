@@ -37,7 +37,7 @@ curl -sS -A 'Mozilla/5.0' https://miragegrid.vibelock.workers.dev/v1/health
 
 | Path | Honesty |
 | --- | --- |
-| `GET /mcp` | Public cite map on this Worker. **Not** FragGate JSON-RPC exec (catalog stays on AZ runtime `/mcp`). Names-plane factory is active-use LIVE (`cap7_live`, `cap7_factory_live`, `factory_honesty_live`). Register stays **free-only** (no paid ICANN/.az). |
+| `GET /mcp` | Public cite map on this Worker. **Not** FragGate JSON-RPC exec (catalog stays on AZ runtime `/mcp`). Names-plane cite: `factory_honesty` is names-plane and `factory_honesty_live` is false. Register stays **free-only** (no paid ICANN registrar). |
 | `GET /land` `POST /land` | Cap-7 shuffle land cite (alias of `/v1/shuffle/land`). Mesh DNS factory names only; `public_shuffle_land_exec` false on this path. GET `prev`+`lockset` refuses. |
 | `GET /attest` `POST /attest` | Attest cite + syntactic `prev`/`lockset` check. ChainLock / zkattest SLOT (F1). |
 | `GET /` | App homepage (mesh-only shuffle + assign). Title states Cap-7 is not public DNS. |
@@ -51,22 +51,22 @@ curl -sS -A 'Mozilla/5.0' https://miragegrid.vibelock.workers.dev/v1/health
 | `POST /v1/shuffle/ping` | Node ping → land |
 | `GET /v1/shuffle/land?round_id=` | Cite land for a round (GET never plants) |
 | `POST /v1/shuffle/update` | Third hop: update via the landed Cap-7 site (GET 403) |
-| `GET /v1/cap7` | Seven factory sites: four hub mirrors, three decoys, honesty LIVE, not an ICANN registrar |
+| `GET /v1/cap7` | Seven factory sites: four design pairs, three decoys. Honesty is names-plane: control-plane names coordination on this Worker, not a public ICANN or DNS publish |
 | `GET /v1/planned` | geo-target, session-stick, egress-rotate. LIVE control plane. Not a public egress IP. Not a packet hop |
 | `POST /v1/egress/geo` `/v1/geo-target` | LIVE region label. `ip_exit: false` |
 | `POST /v1/session/sticky` `/v1/session-stick` `/v1/egress/sticky` | LIVE sticky mesh + Cap-7 land. Not a sticky public IP |
 | `POST /v1/egress/rotate` `/v1/egress-rotate` | LIVE land rotation among the seven sites. Not packet egress |
-| `GET /cap7/{label}` | LIVE factory cite. Not typed on ICANN DNS |
-| `GET /aznet/cap7/{label}` | AZnet-plane factory cite (LIVE). Not a public internet door |
+| `GET /cap7/{label}` | Factory cite is names-plane. Not an ICANN DNS publish. Not typed on ICANN DNS |
+| `GET /aznet/cap7/{label}` | AZnet-plane factory cite is names-plane. Not a public internet door |
 | `GET /v1/health` | Liveness plus deploy `tip` / `git_sha` and Cloudflare `version_id`. Names-plane `cap7_live` and `cap7_factory_live` are true. Registrar, ICANN, and public egress stay false. |
 | `GET /v1/skill` `/v1/nodes` `/v1/doctor` | FragGate LIVE_OPS |
 | `POST /v1/assign` `/v1/verify-receipt` | Session assignment |
 | `GET /v1/mesh` | PROXY. Node mesh ON (`mesh_node_live`, `alt_internet`, `packet_path`). GET never enables radios. Cap-7 stays names-only. |
 
 AZ Generator is not callable. Cap-7 `public_icann: false` and
-`typed_on_icann_dns: false`. AZ domain doors are `public_icann: true`
-and `resolves_to_hub: true`. `radio_phy: false`. No hard-coded Cap-7 host.
-Factory honesty is LIVE. Live nodes anchor the factory and the AZ doors.
+`typed_on_icann_dns: false`. Hub website URLs are `hub_site_public_icann: true`.
+The .aziel display names do not resolve via DNS. `radio_phy: false`. No hard-coded Cap-7 host.
+Factory cite honesty is names-plane. Live nodes anchor the factory and the AZ doors. The public index suffix is .aziel.
 The seven factory names are separate from per-node `.aziel` slots.
 Not a VPN. Not an anonymity network. Not AZVPN. `packet_forwarding: false`.
 geo-target, session-stick, and egress-rotate are LIVE on the Cap-7 control plane (region label, sticky mesh, land rotate). Not a public egress IP. Not a Cloudflare geo-exit pool.
