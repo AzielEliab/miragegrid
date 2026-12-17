@@ -176,7 +176,7 @@ FragGate LIVE_OPS stay `health`, `assign`, `verify-receipt`, `bridge`,
 - Merging AZnet / AZ Browser / AZVPN / MirageGrid into one product
 - Claiming a public egress IP, a sticky public address, or a Cloudflare geo-exit pool (`MG-NO-IP-EXIT`) ([MG-EGRESS-1.0.md](MG-EGRESS-1.0.md))
 - SLOT hedges on the names-plane cite
-- A Cap-7 factory record that resolves to a hub, carries a LIVE stamp, or uses a `.az` suffix
+- A Cap-7 factory record with `resolves_to_hub: true`, a `LIVE` stamp, or a `.az` suffix
 - Citing the named Worker as CF 1042 dead after this deploy
 
 The public internet path is the four hub websites. `.aziel` index labels

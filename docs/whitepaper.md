@@ -395,11 +395,7 @@ Public Plane-A hosts + the MirageGrid Worker are the AI-facing
 bridge. Internet reaches AZ domains only
 (AZ.AzielEliab.AZ, AZ.AzielCorpusLibrary.AZ, AZ.Godlock.AZ,
 AZ.HeDidntJump.AZ) via the four hub websites
-(`public_icann: true`, `resolves_to_hub: true`).
-
-Correction 2026-12-17: the AZ.*.AZ names in the paragraph above are not ICANN doors. Public index labels use `.aziel`. `.az` is Cap-7 mesh-only and never resolves via ICANN DNS. Public ICANN reach is the four hub websites. This note does not decide `/v1/mesh/az-generator`.
-
-Cap-7 is a mesh naming
+(`public_icann: true`, `resolves_to_hub: true`). Cap-7 is a mesh naming
 factory and shifts with StaticLock + MirageGrid cloak + cap7-egress.
 Four factory names are hub design pairs. Three are decoys, separate
 from per-node `.aziel` slots. Factory site records return
@@ -414,3 +410,11 @@ Re-expand is archive, not index. Named app Worker is
 is `miragegrid-download-tracker.vibelock.workers.dev`. Historical CF
 1042 is closed by creating Worker `miragegrid`.
 `GET /shelves` points at corpus canonical. See [REDLINE-1.0.md](REDLINE-1.0.md).
+
+Correction 2026-12-17: the AZ.*.AZ display names earlier in this section
+are public index labels ending in `.aziel`, not an ICANN suffix. `.az` is
+Cap-7 mesh-only and never resolves via ICANN DNS. Public ICANN reach is
+the four hub websites (azieleliab.com, azielcorpuslibrary.net, godlock.uk,
+hedidntjump.com). Unscoped `public_icann: true` and `resolves_to_hub: true`
+do not apply to those index labels. This note does not approve a public
+`.az` resolution, and it does not decide the `/v1/mesh/az-generator` cite.

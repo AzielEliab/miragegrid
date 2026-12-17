@@ -37,3 +37,5 @@ Superseded 2026-12-10: public `/bridge.json`, `/v1/bridge`, and `/v1/aznet` no l
 2026-12-17: spec pages no longer treat `AZ.*.AZ` doors as `public_icann: true`, `resolves_to_hub: true`, or `honesty: LIVE`. Public index names use `.aziel`. `.az` stays mesh-only inside Cap-7 and is not an ICANN resolution. The whitepaper paragraph is unchanged; a dated correction follows it. This note does not decide the `/v1/mesh/az-generator` cite.
 
 2026-12-17, docs: a correction withdraws a pairing only when the correction itself contains the withdrawal. A later correction does not pardon `AZ.*.AZ` display names, `azcorpus.az` table names, or an ICANN claim written above it. README files are included. Published sentences that still use the old names are left in place.
+
+2026-12-17, restore: published sentences that were rewritten after `4304e9b5` are restored. New withdrawals are appended as dated corrections. The whitepaper correction at the end of that section stays. `/v1/mesh/az-generator` is unchanged.

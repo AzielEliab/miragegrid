@@ -91,9 +91,10 @@ Correction 2026-12-17: a `.az` door is not `public_icann: true` or
 Cap-7 is a mesh naming factory. Factory site records do not stamp a
 `.az` suffix, do not stamp `LIVE`, and return `resolves_to_hub: false`.
 `design_pair_of` keeps the hub design relationship. Four design pairs,
-three decoys. Internet reaches the four hub websites. `.aziel` names
-are index labels and do not resolve via DNS. `.az` is Cap-7 mesh-only
-and never resolves via ICANN DNS. Live nodes anchor both.
+three decoys. Internet reaches AZ domains only, via the four hub
+websites. Live nodes anchor both.
+
+Correction 2026-12-17: "AZ domains" in the sentence above means the four hub websites. Public index names use `.aziel`. `.az` is mesh-only inside Cap-7 and never resolves via ICANN DNS.
 
 Refuse:
 

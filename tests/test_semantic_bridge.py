@@ -366,22 +366,23 @@ def test_preferred_pair_bumps_generic_public_hosts() -> None:
 
 
 def test_docs_do_not_pair_az_doors_with_icann_flags() -> None:
-    """A .az or AZ.*.AZ door may claim ICANN or hub resolution only inside a correction that withdraws it.
+    """AZ.*.AZ, a lowercase .az display, or a .az door plus an ICANN claim fails outside a withdrawing correction.
 
-    A later correction does not pardon a pairing. AZ.*.AZ display names and
-    azcorpus.az / azlibrary.az table names are refused outside a correction,
-    including README files.
+    The pardon is the correction in the same section that names the claim.
+    A later unrelated correction does not pardon it. README files and SKILL.md
+    are included. No git history is required.
     """
     import re
 
     display = re.compile(r"AZ\.[A-Za-z0-9]+\.AZ\b")
+    lower_display = re.compile(r"\baz\.[a-z0-9]+\.az\b")
     table_name = re.compile(r"(?<![\w.])az(?:corpus|library)\.az(?!iel)\b")
-    door = re.compile(r"AZ\.[A-Za-z0-9]+\.AZ\b|AZ[- ]domain|(?<![\w.])\.az(?!iel)\b", re.I)
+    door = re.compile(r"AZ\.[A-Za-z0-9]+\.AZ\b|AZ[- ]domain|(?<![\w.])\.az(?!iel)\b|\baz\.[a-z0-9]+\.az\b", re.I)
     flag = re.compile(
         r"(?<!hub_site_)public_icann:\s*`?true`?|(?<!hub_site_)resolves_to_hub:\s*`?true`?|honesty:\s*`?LIVE`?",
         re.I,
     )
-    withdraws = re.compile(r"\b(withdrawn|never|mesh-only|not)\b", re.I)
+    negation = re.compile(r"\b(withdrawn|never|not)\b", re.I)
 
     def spans(lines: list[str]) -> list[tuple[int, int]]:
         found: list[tuple[int, int]] = []
@@ -409,29 +410,27 @@ def test_docs_do_not_pair_az_doors_with_icann_flags() -> None:
             end += 1
         return start, end
 
-    def next_paragraph(lines: list[str], end: int) -> int:
-        index = end + 1
-        while index < len(lines) and not lines[index].strip():
-            index += 1
-        return index
+    def section_end(lines: list[str], index: int) -> int:
+        for cursor in range(index + 1, len(lines)):
+            if lines[cursor].startswith("#"):
+                return cursor
+        return len(lines)
 
-    def withdrawn_next(lines: list[str], index: int, blocks: list[tuple[int, int]]) -> bool:
-        """Only the immediately following correction may withdraw a published line."""
-        _start, end = paragraph(lines, index)
-        nxt = next_paragraph(lines, end)
-        if nxt >= len(lines) or not lines[nxt].startswith("Correction 2026-12-17"):
-            return False
-        block_end = next(stop for start, stop in blocks if start == nxt)
-        block = "\n".join(lines[nxt:block_end])
-        if withdraws.search(block) is None or "mesh-only" not in block:
-            return False
-        if display.search(lines[index]) and "AZ.*.AZ" not in block and display.search(block) is None:
-            return False
-        if table_name.search(lines[index]) and table_name.search(block) is None:
-            return False
-        if door.search(lines[index]) and flag.search(lines[index]) and flag.search(block) is None:
-            return False
-        return True
+    def corrections_after(index: int, blocks: list[tuple[int, int]], limit: int) -> list[str]:
+        texts: list[str] = []
+        for start, end in blocks:
+            if index < start < limit:
+                texts.append("\n".join(lines[start:end]))
+        return texts
+
+    def withdraws_name(block: str, token: str) -> bool:
+        named = token in block or "AZ.*.AZ" in block or "az.*.az" in block
+        return named and negation.search(block) is not None and "mesh-only" in block
+
+    def withdraws_pairing(block: str) -> bool:
+        return negation.search(block) is not None and flag.search(block) is not None and (
+            "mesh-only" in block or "AZ-domain" in block or ".az" in block
+        )
 
     paths = sorted((ROOT / "docs").rglob("*.md"))
     paths.extend(sorted(ROOT.rglob("README.md")))
@@ -444,15 +443,39 @@ def test_docs_do_not_pair_az_doors_with_icann_flags() -> None:
         blocks = spans(lines)
         for start, end in blocks:
             block = "\n".join(lines[start:end])
-            if door.search(block) and flag.search(block):
-                assert withdraws.search(block), (rel, start + 1, "correction states the pairing without withdrawing it")
+            if door.search(block) and flag.search(block) and negation.search(block) is None:
+                raise AssertionError((rel, start + 1, "correction restates a positive AZ-domain ICANN claim"))
+            for line in lines[start:end]:
+                if re.search(r"AZ[- ]domain", line, re.I) and re.search(
+                    r"(?<!hub_site_)public_icann:\s*`?true`?", line, re.I
+                ):
+                    if negation.search(line) is None:
+                        raise AssertionError((rel, start + 1, "correction restates a positive AZ-domain ICANN claim", line.strip()))
+        seen_paragraphs: set[int] = set()
         for index, line in enumerate(lines):
             if inside(index, blocks):
                 continue
-            if display.search(line) or table_name.search(line):
-                assert withdrawn_next(lines, index, blocks), (rel, index + 1, line.strip())
+            limit = section_end(lines, index)
+            later = corrections_after(index, blocks, limit)
+            if display.search(line) or lower_display.search(line):
+                token = display.search(line).group(0) if display.search(line) else lower_display.search(line).group(0)
+                assert any(withdraws_name(block, token) for block in later), (rel, index + 1, line.strip())
+            if table_name.search(line):
+                token = table_name.search(line).group(0)
+                assert any(withdraws_name(block, token) for block in later), (rel, index + 1, line.strip())
             if door.search(line) and flag.search(line):
-                assert withdrawn_next(lines, index, blocks), (rel, index + 1, line.strip())
+                assert any(withdraws_pairing(block) for block in later), (rel, index + 1, line.strip())
+            start, _end = paragraph(lines, index)
+            if start in seen_paragraphs:
+                continue
+            seen_paragraphs.add(start)
+            chunk = [lines[i] for i in range(start, _end + 1) if not inside(i, blocks)]
+            if any(door.search(bit) for bit in chunk) and any(flag.search(bit) for bit in chunk):
+                assert any(withdraws_pairing(block) for block in corrections_after(start, blocks, section_end(lines, start))), (
+                    rel,
+                    start + 1,
+                    "pairing split across lines",
+                )
 
 
 def test_docs_and_worker_surfaces_exist() -> None:
