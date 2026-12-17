@@ -488,19 +488,19 @@ def test_incomplete_vault_cap8_first_claim_clocks_no_fan_and_factory() -> None:
     assert law["resolves_via_icann"] is False
     assert law["scope"] == "cap7-mesh-only"
     assert law["resolves_via_icann"] is False
-    assert law["mesh_suffix_note"] == "internal to the Cap-7 mesh, not a public suffix, never resolved via ICANN"
+    assert law["mesh_suffix_note"] == "public index suffix .aziel; not an ICANN TLD; never resolved via ICANN DNS"
     from miragegrid.mesh import grid_shift_dict, public_stack_dict
 
     shift = grid_shift_dict()
     stack = public_stack_dict()
     assert shift["resolves_via_icann"] is False and shift["scope"] == "cap7-mesh-only"
     assert stack["resolves_via_icann"] is False and stack["scope"] == "cap7-mesh-only"
-    assert law["first_claim"] == "www.survivalnetwork.az"
-    assert law["tld"] == ".az"
+    assert law["first_claim"] == "www.survivalnetwork.aziel"
+    assert law["tld"] == ".aziel"
     assert law["callable"] is False
     assert law["dns_factory"] == "cap-7-mesh-authoritative"
     assert law["public_host_pair"] == 2
-    assert law["suffix_order"][0] == ".az"
+    assert law["suffix_order"] == [".aziel", "pivot"]
     assert law["radio_phy"] is False
     from miragegrid.mesh import refuse_radio_phy
 

@@ -201,11 +201,11 @@ for (const [label, body] of [["bridge.json", bridgeJsonDoc], ["/v1/bridge", brid
   assert(!azToken.test(packed), label + " emits .az");
   assert(!packed.includes("hash_linked"), label + " hash_linked");
 }
-// Pending Aziel's decision: /v1/mesh/az-generator may keep the internal Cap-7
-// mesh suffix and first_claim www.survivalnetwork.az. This scan exempts only that endpoint.
+// Aziel decided 2026-12-17: the served az-generator cite uses .aziel.
+// Internal Cap-7 mesh claim names may still use .az and are not this response.
 const azgRes = await hit("/v1/mesh/az-generator");
 const azgBody = await azgRes.json();
-assert(azgRes.status === 200 && azgBody.first_claim === "www.survivalnetwork.az" && azgBody.suffix_order[0] === ".az", "az-generator left for Aziel");
+assert(azgRes.status === 200 && azgBody.first_claim === "www.survivalnetwork.aziel" && JSON.stringify(azgBody.suffix_order) === JSON.stringify([".aziel", "pivot"]), "az-generator serves aziel");
 const azHost = /(?<![A-Za-z0-9])(?:[A-Za-z0-9-]+\.)+az(?![A-Za-z0-9])/i;
 function assertMeshOnlyAz(value, ancestors) {
   if (typeof value === "string") {
@@ -229,8 +229,9 @@ assert(azgBody.az_generator.resolves_via_icann === false && azgBody.az_generator
 assert(azgBody.grid_shift.resolves_via_icann === false && azgBody.grid_shift.scope === "cap7-mesh-only", "nested grid-shift labels");
 assert(azgBody.public_stack.resolves_via_icann === false && azgBody.public_stack.scope === "cap7-mesh-only", "nested public-stack labels");
 assert(azgBody.semantic_bridge.first_flag === "www.survivalnetwork.aziel" && azgBody.semantic_bridge.suffix_order[0] === ".aziel", "semantic bridge first flag");
-assert(azgBody.mesh_suffix_note === "internal to the Cap-7 mesh, not a public suffix, never resolved via ICANN" && azgBody.az_generator.mesh_suffix_note === azgBody.mesh_suffix_note, "generator mesh suffix note");
-assert(azgBody.suffix_order[0] === ".az" && azgBody.az_generator.suffix_order[0] === ".az", "generator suffix stays mesh");
+assert(azgBody.mesh_suffix_note === "public index suffix .aziel; not an ICANN TLD; never resolved via ICANN DNS" && azgBody.az_generator.mesh_suffix_note === azgBody.mesh_suffix_note, "generator mesh suffix note");
+assert(azgBody.az_generator.first_claim === "www.survivalnetwork.aziel" && JSON.stringify(azgBody.az_generator.suffix_order) === JSON.stringify([".aziel", "pivot"]) && azgBody.az_generator.tld === ".aziel", "nested generator serves aziel");
+assert(azgBody.resolves_via_icann === false && azgBody.public_icann === false, "az-generator is not icann");
 function rejectAzDomainIcannKey(value, label) {
   if (!value || typeof value !== "object") return;
   for (const [key, item] of Object.entries(value)) {

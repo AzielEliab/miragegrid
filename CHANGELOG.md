@@ -39,3 +39,5 @@ Superseded 2026-12-10: public `/bridge.json`, `/v1/bridge`, and `/v1/aznet` no l
 2026-12-17, docs: a correction withdraws a pairing only when the correction itself contains the withdrawal. A later correction does not pardon `AZ.*.AZ` display names, `azcorpus.az` table names, or an ICANN claim written above it. README files are included. Published sentences that still use the old names are left in place.
 
 2026-12-17, restore: published sentences that were rewritten after `4304e9b5` are restored. New withdrawals are appended as dated corrections. The whitepaper correction at the end of that section stays. `/v1/mesh/az-generator` is unchanged.
+
+Correction 2026-12-17: Aziel decided the served `/v1/mesh/az-generator` cite uses `.aziel`. `first_claim` is `www.survivalnetwork.aziel`. `suffix_order` is `[".aziel", "pivot"]`. Those names do not resolve via ICANN DNS and are not an ICANN registration. Cap-7 mesh claim internals may still use `.az`. `/v1/az-generator` stays a refuse.
