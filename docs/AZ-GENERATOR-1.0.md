@@ -116,6 +116,8 @@ public DNS story and not an ICANN type. Standard browsers reach the
 four AZ domain doors via the hub websites. Do not merge AZnet,
 AZ Browser, and MirageGrid into one product.
 
+Correction 2026-12-17: "AZ domain doors" in the sentence above means the four hub websites. `.az` is mesh-only inside Cap-7 and never resolves via ICANN DNS. Public index names use `.aziel`. This note does not decide `/v1/mesh/az-generator`.
+
 ## Flag / repost / restore
 
 The generator constantly **plants a flag** and **reposts current known

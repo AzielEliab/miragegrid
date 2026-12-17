@@ -85,6 +85,8 @@ internet, not a public ICANN registrar, and not per-node `.aziel` slots.
 It is not a hosted VPN and not AZVPN. geo-target, session-stick, and
 egress-rotate are LIVE on the Cap-7 control plane and are not a public egress IP. The public doors are the AZ domains:
 
+Correction 2026-12-17: "AZ domains" and `.az` mirrors in the paragraph above are not the public index. Public index names use `.aziel`. `.az` is mesh-only inside Cap-7 and never resolves via ICANN DNS. Public ICANN reach is the four hub websites.
+
 | Hub | Design provenance |
 | --- | --- |
 | https://www.azieleliab.com/ | azieleliab |
@@ -114,10 +116,14 @@ hash-absolute). Website designs ship as Worker packs:
 | `azcorpus` (`azcorpus.az`) | public Corpus shelf | `none` | `/design-packs/azcorpus.json` |
 | `azlibrary` (`azlibrary.az`) | Aziel Library (Plane-A token upload) | `token` | `/design-packs/azlibrary.json` |
 
+Correction 2026-12-17: the table names `azcorpus.az` and `azlibrary.az` above are not the public index. Public names are `azcorpus.aziel` and `azlibrary.aziel`. `.az` stays mesh-only inside Cap-7 and never resolves via ICANN DNS.
+
 Both have `download_open: true`, `public_icann: false`, access
 AZnet + AZ Browser. They live **inside**
 https://www.azielcorpuslibrary.net/ — not separate ICANN sites.
 Do **not** type a Cap-7 `mesh_name` onto ICANN DNS. The AZ domain is the internet door.
+
+Correction 2026-12-17: "the AZ domain" in the sentence above means the hub website, not a `.az` name. `.az` is mesh-only and never resolves via ICANN DNS.
 
 ## Honesty (NO-LIE / NO-FAN / CROSS-NETWORK-SURVIVAL)
 

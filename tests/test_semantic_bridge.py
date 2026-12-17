@@ -366,36 +366,101 @@ def test_preferred_pair_bumps_generic_public_hosts() -> None:
 
 
 def test_docs_do_not_pair_az_doors_with_icann_flags() -> None:
-    """A .az door may not sit next to an unscoped ICANN or LIVE flag unless a dated correction withdraws it."""
-    import re
+    """A .az or AZ.*.AZ door may claim ICANN or hub resolution only inside a correction that withdraws it.
 
-    az_door = re.compile(r"AZ\.[A-Za-z0-9]+\.AZ\b|AZ[- ]domain|(?<![A-Za-z0-9])\.AZ\b", re.I)
+    A later correction does not pardon a pairing. AZ.*.AZ display names and
+    azcorpus.az / azlibrary.az table names are refused outside a correction,
+    including README files.
+    """
+    import re
+    import subprocess
+
+    display = re.compile(r"AZ\.[A-Za-z0-9]+\.AZ\b")
+    table_name = re.compile(r"(?<![\w.])az(?:corpus|library)\.az(?!iel)\b")
+    door = re.compile(r"AZ\.[A-Za-z0-9]+\.AZ\b|AZ[- ]domain|(?<![\w.])\.az(?!iel)\b", re.I)
     flag = re.compile(
         r"(?<!hub_site_)public_icann:\s*`?true`?|(?<!hub_site_)resolves_to_hub:\s*`?true`?|honesty:\s*`?LIVE`?",
         re.I,
     )
-    for path in sorted((ROOT / "docs").glob("*.md")):
+    withdraws = re.compile(r"\b(withdrawn|never|mesh-only|not)\b", re.I)
+
+    def spans(lines: list[str]) -> list[tuple[int, int]]:
+        found: list[tuple[int, int]] = []
+        index = 0
+        while index < len(lines):
+            if lines[index].startswith("Correction 2026-12-17"):
+                start = index
+                index += 1
+                while index < len(lines) and lines[index].strip():
+                    index += 1
+                found.append((start, index))
+            else:
+                index += 1
+        return found
+
+    def inside(index: int, blocks: list[tuple[int, int]]) -> bool:
+        return any(start <= index < end for start, end in blocks)
+
+    def paragraph(lines: list[str], index: int) -> tuple[int, int]:
+        start = index
+        while start > 0 and lines[start - 1].strip():
+            start -= 1
+        end = index
+        while end + 1 < len(lines) and lines[end + 1].strip():
+            end += 1
+        return start, end
+
+    def next_paragraph(lines: list[str], end: int) -> int:
+        index = end + 1
+        while index < len(lines) and not lines[index].strip():
+            index += 1
+        return index
+
+    def main_lines(rel: str) -> set[str]:
+        try:
+            text = subprocess.check_output(["git", "show", f"origin/main:{rel}"], text=True, stderr=subprocess.DEVNULL)
+        except subprocess.CalledProcessError:
+            return set()
+        return set(text.splitlines())
+
+    def historical(lines: list[str], index: int, blocks: list[tuple[int, int]], published: set[str]) -> bool:
+        if lines[index] not in published:
+            return False
+        _start, end = paragraph(lines, index)
+        nxt = next_paragraph(lines, end)
+        if nxt >= len(lines) or not lines[nxt].startswith("Correction 2026-12-17"):
+            return False
+        block_end = next(end for start, end in blocks if start == nxt)
+        block = "\n".join(lines[nxt:block_end])
+        if withdraws.search(block) is None or "mesh-only" not in block:
+            return False
+        if display.search(lines[index]) and "AZ.*.AZ" not in block and display.search(block) is None:
+            return False
+        if table_name.search(lines[index]) and table_name.search(block) is None:
+            return False
+        return True
+
+    paths = sorted((ROOT / "docs").rglob("*.md"))
+    paths.extend(sorted(ROOT.rglob("README.md")))
+    skill = ROOT / "SKILL.md"
+    if skill.exists():
+        paths.append(skill)
+    for path in paths:
+        rel = path.relative_to(ROOT).as_posix()
         lines = path.read_text(encoding="utf-8").splitlines()
-        in_correction = False
+        blocks = spans(lines)
+        published = main_lines(rel)
+        for start, end in blocks:
+            block = "\n".join(lines[start:end])
+            if door.search(block) and flag.search(block):
+                assert withdraws.search(block), (rel, start + 1, "correction states the pairing without withdrawing it")
         for index, line in enumerate(lines):
-            if line.startswith("Correction 2026-12-17"):
-                in_correction = True
-            elif not line.strip():
-                in_correction = False
-            if in_correction:
+            if inside(index, blocks):
                 continue
-            body: list[str] = []
-            for later in lines[index : index + 6]:
-                if later.startswith("Correction 2026-12-17"):
-                    break
-                body.append(later)
-            window = "\n".join(body)
-            if not (az_door.search(window) and flag.search(window)):
-                continue
-            follow = "\n".join(lines[index : index + 40])
-            assert "Correction 2026-12-17" in follow, (path.name, index + 1)
-            assert "mesh-only" in follow, (path.name, index + 1)
-            assert "hub" in follow.lower(), (path.name, index + 1)
+            if display.search(line) or table_name.search(line):
+                assert historical(lines, index, blocks, published), (rel, index + 1, line.strip())
+            if door.search(line) and flag.search(line):
+                assert historical(lines, index, blocks, published), (rel, index + 1, line.strip())
 
 
 def test_docs_and_worker_surfaces_exist() -> None:

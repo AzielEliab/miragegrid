@@ -12,6 +12,8 @@ shuffle. It does not invent a Softwares-tab product beyond MirageGrid.
 Cap-7 is not publicly typed on ICANN DNS. Internet reaches **AZ domains
 only**, through the four hub websites.
 
+Correction 2026-12-17: "AZ domains" in the sentence above means the four hub websites. Public index names use `.aziel`. `.az` is mesh-only inside Cap-7 and never resolves via ICANN DNS.
+
 ## Two hosted Workers (honest)
 
 | Worker name | Host | Plane | Honesty |
@@ -72,6 +74,8 @@ Stamps on every factory site:
 - Decoy three: `false_site: true`, `design_pair_of: null`, `resolves_to_hub: false`
 
 ## AZ domains (the public internet doors)
+
+Correction 2026-12-17: this heading's "AZ domains" means the four hub websites. `.az` is mesh-only and is not the public index. Public index names use `.aziel`.
 
 Internet reaches these names **only**, via the hub HTTPS links.
 They are not Cap-7. Shuffle **once** to 1 of 4. Mirror the hub while
@@ -172,7 +176,7 @@ FragGate LIVE_OPS stay `health`, `assign`, `verify-receipt`, `bridge`,
 - Merging AZnet / AZ Browser / AZVPN / MirageGrid into one product
 - Claiming a public egress IP, a sticky public address, or a Cloudflare geo-exit pool (`MG-NO-IP-EXIT`) ([MG-EGRESS-1.0.md](MG-EGRESS-1.0.md))
 - SLOT hedges on the names-plane cite
-- A Cap-7 factory record with `resolves_to_hub: true`, a `LIVE` stamp, or a `.az` suffix
+- A Cap-7 factory record that resolves to a hub, carries a LIVE stamp, or uses a `.az` suffix
 - Citing the named Worker as CF 1042 dead after this deploy
 
 The public internet path is the four hub websites. `.aziel` index labels
