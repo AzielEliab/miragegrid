@@ -31,3 +31,7 @@ Served factory cite code is `CAP7-FACTORY-CITE`. Names-plane envelopes on `/land
 ## 2026-12-10, public routes
 
 Superseded 2026-12-10: public `/bridge.json`, `/v1/bridge`, and `/v1/aznet` no longer emit `az_domain_public_icann` or `az_domains_public_icann`. Those cites use `hub_site_public_icann` for azieleliab.com, azielcorpuslibrary.net, godlock.uk, and hedidntjump.com only. `internet_reaches` on those cites is `hub-websites`. The public registry default suffix is `.aziel`. `.az` stays internal to the Cap-7 mesh, not a public suffix, and is never resolved via ICANN. Hub-row `LIVE` and reachable flags are `hub_site_honesty` and `hub_site_internet_reachable`. Cite honesty `az_domains` is `names-plane`.
+
+2026-12-10, reach: public routes no longer serve `internet_reaches` `az-domains`. That field is `hub-websites` wherever it describes ICANN reach. A hub-website claim uses `hub_site_public_icann`, `hub_site_internet_reachable`, and `hub_site_honesty`. It does not use status `az-domain` or an unscoped ICANN or LIVE flag. `hub_site_hosts` is only azieleliab.com, azielcorpuslibrary.net, godlock.uk, and hedidntjump.com. `/v1/mesh/az-generator` still serves the mesh suffix, pending Aziel's decision.
+
+2026-12-17: spec pages no longer treat `AZ.*.AZ` doors as `public_icann: true`, `resolves_to_hub: true`, or `honesty: LIVE`. Public index names use `.aziel`. `.az` stays mesh-only inside Cap-7 and is not an ICANN resolution. The whitepaper paragraph is unchanged; a dated correction follows it. This note does not decide the `/v1/mesh/az-generator` cite.

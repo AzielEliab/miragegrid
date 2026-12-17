@@ -29,7 +29,7 @@ export function citeDocument() {
     resolves_to_hub: false,
     public_icann: false,
     typed_on_icann_dns: false,
-    internet_reaches: "az-domains",
+    internet_reaches: "hub-websites",
     factory_honesty: "names-plane",
     anchored_by_live_nodes: true,
     radio_phy: false,

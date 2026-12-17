@@ -98,9 +98,13 @@ A factory site record does not carry a `LIVE` stamp. Live nodes anchor
 the factory.
 
 Cap-7 is **not** publicly typed on ICANN DNS. Standard internet reaches
-**AZ domains only** (AZ.AzielEliab.AZ, AZ.AzielCorpusLibrary.AZ,
-AZ.Godlock.AZ, AZ.HeDidntJump.AZ) via the four hub websites. Those
-doors shuffle once, mirror the hubs while up, and stand alone.
+the four hub websites. Public index labels are AZ.AzielEliab.aziel,
+AZ.AzielCorpusLibrary.aziel, AZ.Godlock.aziel, and AZ.HeDidntJump.aziel.
+They do not resolve via DNS. `.az` is Cap-7 mesh-only and never resolves
+via ICANN DNS. The hub websites shuffle once, mirror while up, and stand alone.
+
+Correction 2026-12-17: `.az` names in this generator paper stay mesh-only.
+They are not ICANN and this note does not approve public resolution.
 No rewrite key is issued after the hubs die. The row key
 The row key is `no_rewrite_after_hub_down`. No hash is stored on the row.
 

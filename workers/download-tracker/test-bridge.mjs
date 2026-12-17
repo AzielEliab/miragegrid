@@ -9,6 +9,7 @@ import {
   canonicalJson,
   designPackBody,
   hostedBridgeDocument,
+  honestMeshName,
   namedMeshEntry,
   NAMED_MESH_SITES,
   llmsTxt,
@@ -240,6 +241,12 @@ function rejectAzDomainIcannKey(value, label) {
 rejectAzDomainIcannKey(bridgeJsonDoc, "bridge.json");
 rejectAzDomainIcannKey(bridgeDoc, "/v1/bridge");
 assert(bridgeDoc.internet_reaches === "hub-websites" && bridgeDoc.suffix_order[0] === ".aziel" && bridgeDoc.suffix_order[0] !== ".az", "served bridge suffix");
+const hubHosts = ["azieleliab.com", "azielcorpuslibrary.net", "godlock.uk", "hedidntjump.com"];
+assert(JSON.stringify(bridgeDoc.hub_site_hosts) === JSON.stringify(hubHosts), "hub_site_hosts are the four websites");
+assert(bridgeDoc.hub_site_hosts.every((host) => !/(?<![A-Za-z0-9])\.az(?![A-Za-z0-9])/i.test(host) && !host.endsWith(".aziel")), "hub_site_hosts refuse .az and .aziel");
+assert(honestMeshName("azcorpus") === "azcorpus.aziel" && honestMeshName("azlibrary", undefined) === "azlibrary.aziel", "default mesh suffix is .aziel");
+const hubClaim = await buildBridgeRegistry([{ name: "azieleliab.com" }]);
+assert(hubClaim.names["azieleliab.com"].status === "hub-website" && hubClaim.names["azieleliab.com"].hub_site_public_icann === true && hubClaim.names["azieleliab.com"].public_icann === false && hubClaim.names["azieleliab.com"].icann === false && hubClaim.names["azieleliab.com"].honesty !== "LIVE", "hub claim is scoped");
 const displayAz = await buildBridgeRegistry([{ name: "az.azieleliab.az", design_of: "https://www.azieleliab.com/" }]);
 assert(displayAz.names["az.azieleliab.az"].public_icann === false && displayAz.names["az.azieleliab.az"].icann === false && displayAz.names["az.azieleliab.az"].honesty !== "LIVE", "az display is not icann");
 const llmsDoor = await (await hit("/llms.txt")).text();

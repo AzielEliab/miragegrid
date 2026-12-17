@@ -344,7 +344,7 @@ def sim_cap7_typed_on_icann() -> dict[str, Any]:
     law = semantic_bridge_dict()
     out["cap7_typed_on_icann_dns"] = law.get("cap7_typed_on_icann_dns") is False
     out["internet_reaches"] = law.get("internet_reaches")
-    out["ok"] = bool(out["ok"] and out["cap7_typed_on_icann_dns"] and out["internet_reaches"] == "az-domains")
+    out["ok"] = bool(out["ok"] and out["cap7_typed_on_icann_dns"] and out["internet_reaches"] == "hub-websites")
     return out
 
 
@@ -400,7 +400,7 @@ def run_attack_sims() -> dict[str, Any]:
             "refused": sum(1 for s in sims if s.get("ok")),
             "public_icann": False,
             "cap7_typed_on_icann_dns": False,
-            "internet_reaches": "az-domains",
+            "internet_reaches": "hub-websites",
             "resolves_to_hub": False,
             "callable": False,
             "get_never_enables": True,

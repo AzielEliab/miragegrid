@@ -132,7 +132,7 @@ export async function applyUpdate(body, { method } = {}) {
     public_icann: false,
     typed_on_icann_dns: false,
     internet_reachable: false,
-    internet_reaches: "az-domains",
+    internet_reaches: "hub-websites",
     radio_phy: false,
     hosted_update: landed.land.hosted_update,
     hosted_mcp: landed.land.hosted_mcp,
@@ -192,7 +192,7 @@ export async function ping(body, { method } = {}) {
   }
   if (b.typed_on_icann_dns || b.cap7_on_icann) {
     return verdict(false, "CAP7-NOT-ICANN-DNS", "refuse", "Cap-7 is not publicly typed on ICANN DNS. Internet reaches AZ domains via the four hub websites.", {
-      typed_on_icann_dns: false, internet_reaches: "az-domains", factory_honesty: "names-plane",
+      typed_on_icann_dns: false, internet_reaches: "hub-websites", factory_honesty: "names-plane",
     });
   }
   if (b.invent_first_flag) {
@@ -283,7 +283,7 @@ export async function ping(body, { method } = {}) {
       public_icann: false,
       typed_on_icann_dns: false,
       internet_reachable: false,
-      internet_reaches: "az-domains",
+      internet_reaches: "hub-websites",
       resolves_to_hub: false,
       design_pair_of: site.design_pair_of ?? null,
       false_site: !!site.false_site,

@@ -301,7 +301,7 @@ export function llmsTxt() {
     "public_icann_registrar: false",
     "typed_on_icann_dns: false",
     "resolves_to_hub: false",
-    "internet_reaches: az-domains (via the hub websites, not via Cap-7 names)",
+    "internet_reaches: hub-websites (the four hub websites, not via Cap-7 names)",
     "AZ Generator is not callable here (AZG-NOT-CALLABLE). The exit is deep-node → FRONT Node Gate.",
     "Not a VPN. Not an anonymity network. Not AZVPN. packet_forwarding: false.",
     "Growth-ON.",

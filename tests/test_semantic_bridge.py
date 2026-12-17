@@ -291,8 +291,12 @@ def test_refuse_hub_resolution_and_icann_publish() -> None:
     assert flag["code"] == "CAP7-NOT-ICANN-DNS"
     hub_name = build_bridge_registry([{"name": "azieleliab.com"}])
     assert hub_name["ok"] is True
-    assert hub_name["names"]["azieleliab.com"]["public_icann"] is True
-    assert hub_name["names"]["azieleliab.com"]["internet_reachable"] is True
+    assert hub_name["names"]["azieleliab.com"]["status"] == "hub-website"
+    assert hub_name["names"]["azieleliab.com"]["hub_site_public_icann"] is True
+    assert hub_name["names"]["azieleliab.com"]["hub_site_internet_reachable"] is True
+    assert hub_name["names"]["azieleliab.com"]["public_icann"] is False
+    assert hub_name["names"]["azieleliab.com"]["icann"] is False
+    assert hub_name["names"]["azieleliab.com"]["honesty"] != "LIVE"
     assert hub_name["names"]["azieleliab.com"]["cap7"] is False
 
 
@@ -359,6 +363,39 @@ def test_preferred_pair_bumps_generic_public_hosts() -> None:
     assert doc["names"]["azcorpus.az"]["upload_auth"] == "none"
     assert doc["names"]["azlibrary.az"]["upload_auth"] == "token"
     assert doc["names"]["azcorpus.az"]["canonical_hub"] == CORPUS_HUB
+
+
+def test_docs_do_not_pair_az_doors_with_icann_flags() -> None:
+    """A .az door may not sit next to an unscoped ICANN or LIVE flag unless a dated correction withdraws it."""
+    import re
+
+    az_door = re.compile(r"AZ\.[A-Za-z0-9]+\.AZ\b|AZ[- ]domain|(?<![A-Za-z0-9])\.AZ\b", re.I)
+    flag = re.compile(
+        r"(?<!hub_site_)public_icann:\s*`?true`?|(?<!hub_site_)resolves_to_hub:\s*`?true`?|honesty:\s*`?LIVE`?",
+        re.I,
+    )
+    for path in sorted((ROOT / "docs").glob("*.md")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        in_correction = False
+        for index, line in enumerate(lines):
+            if line.startswith("Correction 2026-12-17"):
+                in_correction = True
+            elif not line.strip():
+                in_correction = False
+            if in_correction:
+                continue
+            body: list[str] = []
+            for later in lines[index : index + 6]:
+                if later.startswith("Correction 2026-12-17"):
+                    break
+                body.append(later)
+            window = "\n".join(body)
+            if not (az_door.search(window) and flag.search(window)):
+                continue
+            follow = "\n".join(lines[index : index + 40])
+            assert "Correction 2026-12-17" in follow, (path.name, index + 1)
+            assert "mesh-only" in follow, (path.name, index + 1)
+            assert "hub" in follow.lower(), (path.name, index + 1)
 
 
 def test_docs_and_worker_surfaces_exist() -> None:

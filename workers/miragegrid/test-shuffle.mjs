@@ -33,7 +33,7 @@ assert(bridge.honesty.factory === "names-plane" && bridge.factory_honesty === "n
 assert(bridge.cap7.every((row) => row.internet_door === null && row.public_internet_door === false), "bridge factory rows carry no internet door");
 assert(bridge.honesty.az_domains === "names-plane" && bridge.honesty.hub_sites === "LIVE" && bridge.honesty.cap7_hosted_endpoints === "names-plane", "az domains names-plane");
 assert(bridge.public_icann === false, "cap7 not icann dns");
-assert(bridge.internet_reaches === "az-domains", "internet is az domains");
+assert(bridge.internet_reaches === "hub-websites", "internet is hub websites");
 assert(bridge.false_site_count === 3, "three decoys");
 assert(bridge.real_duplication_count === 4, "four real");
 assert(bridge.radio_phy === false, "no radio");
@@ -221,7 +221,7 @@ assert(stamped.alt_internet_live === true && stamped.packet_path_live === true, 
 assert(stamped.cap7_public_icann === false && stamped.cap7_public_egress === false && stamped.packet_forwarding === false, "cap7 icann egress stay false");
 assert(stamped.worker_hardware === false && stamped.mock_live === false, "no mock radio");
 assert(stamped.anchored_by_live_nodes === true, "overlay live-node anchor");
-assert(stamped.internet_reaches === "az-domains", "overlay internet az domains");
+assert(stamped.internet_reaches === "hub-websites", "overlay internet hub websites");
 assert(stamped.aznet_payload_host === false, "overlay no aznet payload host");
 
 const applyShift = applyGridShift({ name: "foo.az" });
@@ -318,6 +318,17 @@ function rejectAzDomainIcannKey(value, label) {
   }
 }
 rejectAzDomainIcannKey(sidenetBody, "/v1/aznet");
+function rejectAzDomainsReach(value, label) {
+  if (!value || typeof value !== "object") return;
+  if (value.internet_reaches === "az-domains") throw new Error(label + " serves internet_reaches az-domains");
+  for (const item of Object.values(value)) rejectAzDomainsReach(item, label);
+}
+for (const path of ["/cite.json", "/bridge", "/bridge.json", "/v1/bridge", "/v1/shuffle", "/v1/cap7", "/v1/health", "/v1/doctor", "/v1/aznet", "/v1/planned", "/mcp", "/land", "/attest"]) {
+  const res = await call(path);
+  const text = await res.text();
+  if (!text.startsWith("{") && !text.startsWith("[")) continue;
+  rejectAzDomainsReach(JSON.parse(text), path);
+}
 assert(sidenetBody.public_icann === false, "aznet pair not icann");
 assert(sidenetBody.callable === false, "generator not callable");
 assert(sidenetBody.runs_aznet_engine === false, "does not run aznet engine");

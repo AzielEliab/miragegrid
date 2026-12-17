@@ -481,7 +481,7 @@ export default {
         false_sites: ["azbooth", "azflag", "azstandby"],
         false_site_count: 3,
         real_duplication_count: 4,
-        internet_reaches: "az-domains",
+        internet_reaches: "hub-websites",
         typed_on_icann_dns: false,
         factory_honesty: "names-plane",
         anchored_by_live_nodes: true,

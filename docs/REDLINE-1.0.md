@@ -77,9 +77,14 @@ The factory lives **deep in the node**. It exits FRONT Node Gate only.
 `AZG-NOT-CALLABLE`.
 
 Cap-7 is **not** publicly typed on ICANN DNS (`CAP7-NOT-ICANN-DNS`).
-An ICANN registrar purchase of a ccTLD still refuses. AZ domain doors
-are the public internet path (`public_icann: true`, `resolves_to_hub: true`).
-Cap-7 factory records do not inherit those two flags.
+An ICANN registrar purchase of a ccTLD still refuses. The public internet
+path is the four hub websites (`hub_site_public_icann: true`). `.aziel`
+names are index labels and do not resolve via DNS. `.az` is Cap-7
+mesh-only and never resolves via ICANN DNS. Cap-7 factory records do
+not inherit hub-website flags.
+
+Correction 2026-12-17: a `.az` door is not `public_icann: true` or
+`resolves_to_hub: true`. Those claims belong to the hub websites only.
 
 ## Semantic bridge: AZ doors, not Cap-7 on ICANN
 

@@ -263,7 +263,7 @@ def semantic_bridge_dict() -> dict[str, Any]:
         "cctld_takeover": False,
         "icann_registrar_purchase": False,
         "cap7_typed_on_icann_dns": False,
-        "internet_reaches": "az-domains",
+        "internet_reaches": "hub-websites",
         "resolves_to_hub": False,
         "name_may_change": True,
         "reexpand": REEXPAND,
@@ -401,7 +401,7 @@ def cap7_bridge_cite() -> dict[str, Any]:
         "public_icann": False,
         "typed_on_icann_dns": False,
         "internet_reachable": False,
-        "internet_reaches": "az-domains",
+        "internet_reaches": "hub-websites",
         "factory_honesty": "names-plane",
         "anchored_by_live_nodes": True,
         "domain_anchor": "live-nodes",
@@ -684,13 +684,13 @@ def _entry_from_claim(claim: Mapping[str, Any]) -> dict[str, Any]:
         or hub_link
     )
     entry: dict[str, Any] = {
-        "status": "az-domain" if az_door else status,
+        "status": "hub-website" if az_door else status,
         "access": _access_for(claim, hosted_gateway=hosted),
-        "icann": az_door,
-        "public_icann": az_door,
-        "typed_on_icann_dns": False if cap7_name else az_door,
-        "internet_reachable": az_door and not bool(cap7_name),
-        "resolves_to_hub": bool(wants_resolve and (design_of or az_door)),
+        "icann": False,
+        "public_icann": False,
+        "typed_on_icann_dns": False,
+        "internet_reachable": False,
+        "resolves_to_hub": False if az_door else bool(wants_resolve and design_of),
         "name_may_change": True,
         "fifth_product": False,
         "cap7": bool(cap7_name),
@@ -744,13 +744,10 @@ def _entry_from_claim(claim: Mapping[str, Any]) -> dict[str, Any]:
         entry["canonical_hub"] = design_of
         entry["internet_url"] = design_of
         entry["hub_site_internet_reachable"] = True
-        entry["internet_reachable"] = True
         entry["hub_site_public_icann"] = True
-        entry["public_icann"] = True
         entry["hub_site_resolves_to_hub"] = True
-        entry["resolves_to_hub"] = True
         entry["hub_site_honesty"] = "LIVE"
-        entry["honesty"] = "LIVE"
+        entry["honesty"] = "names-plane"
         entry["anchored_by_live_nodes"] = True
         entry["domain_anchor"] = "live-nodes"
         entry["shuffle_once"] = True

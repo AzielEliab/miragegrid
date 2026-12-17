@@ -410,3 +410,11 @@ Re-expand is archive, not index. Named app Worker is
 is `miragegrid-download-tracker.vibelock.workers.dev`. Historical CF
 1042 is closed by creating Worker `miragegrid`.
 `GET /shelves` points at corpus canonical. See [REDLINE-1.0.md](REDLINE-1.0.md).
+
+Correction 2026-12-17: the AZ.*.AZ display names earlier in this section
+are public index labels ending in `.aziel`, not an ICANN suffix. `.az` is
+Cap-7 mesh-only and never resolves via ICANN DNS. Public ICANN reach is
+the four hub websites (azieleliab.com, azielcorpuslibrary.net, godlock.uk,
+hedidntjump.com). Unscoped `public_icann: true` and `resolves_to_hub: true`
+do not apply to those index labels. This note does not approve a public
+`.az` resolution, and it does not decide the `/v1/mesh/az-generator` cite.

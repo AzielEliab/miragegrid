@@ -583,7 +583,7 @@ export const OUTLAST_HONESTY = Object.freeze({
   public_egress_ip: false,
   anchored_by_live_nodes: true,
   domain_anchor: "live-nodes",
-  internet_reaches: "az-domains",
+  internet_reaches: "hub-websites",
   cap7_typed_on_icann_dns: false,
   cap7_internet_reachable: false,
   aznet_payload_host: false,

@@ -206,6 +206,32 @@ def test_worker_readme_cap7_row_is_names_plane() -> None:
     assert "LIVE factory cite" not in text
 
 
+def test_no_public_builder_serves_az_domains_reach() -> None:
+    from miragegrid.redline import redline_dict
+    from miragegrid.semantic_bridge import cap7_bridge_cite, semantic_bridge_dict
+    from miragegrid.sidenet import sidenet_dict
+
+    def walk(value: object) -> None:
+        if isinstance(value, dict):
+            assert value.get("internet_reaches") != "az-domains"
+            for item in value.values():
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    for doc in (
+        cap7_shuffle_dict(),
+        hosted_bridge_doors(),
+        outlast_honesty(),
+        semantic_bridge_dict(),
+        cap7_bridge_cite(),
+        sidenet_dict(),
+        redline_dict(),
+    ):
+        walk(doc)
+
+
 def test_public_index_suffix_is_aziel() -> None:
     """M7/M15: every public cite field stays .aziel."""
     from miragegrid.semantic_bridge import cap7_bridge_cite, hosted_bridge_document, semantic_bridge_dict
@@ -484,7 +510,7 @@ def test_bridge_doors_and_app_worker_live() -> None:
     assert doors["honesty"]["az_domains"] == "names-plane"
     assert doors["honesty"]["hub_sites"] == "LIVE"
     assert doors["honesty"]["cap7_hosted_endpoints"] == "names-plane"
-    assert doors["internet_reaches"] == "az-domains"
+    assert doors["internet_reaches"] == "hub-websites"
     assert doors["typed_on_icann_dns"] is False
     assert doors["false_site_count"] == 3
     assert doors["real_duplication_count"] == 4

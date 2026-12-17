@@ -82,15 +82,21 @@ Not an ICANN registrar purchase of a ccTLD.
 
 | Display name | Hub HTTPS |
 | --- | --- |
-| `AZ.AzielEliab.AZ` | https://www.azieleliab.com/ |
-| `AZ.AzielCorpusLibrary.AZ` | https://www.azielcorpuslibrary.net/ |
-| `AZ.Godlock.AZ` | https://godlock.uk/ |
-| `AZ.HeDidntJump.AZ` | https://hedidntjump.com/ |
+| `AZ.AzielEliab.aziel` | https://www.azieleliab.com/ |
+| `AZ.AzielCorpusLibrary.aziel` | https://www.azielcorpuslibrary.net/ |
+| `AZ.Godlock.aziel` | https://godlock.uk/ |
+| `AZ.HeDidntJump.aziel` | https://hedidntjump.com/ |
 
-Each door: `public_icann: true`, `resolves_to_hub: true`,
-`internet_reachable: true`, `honesty: LIVE`. These hub rows are not
-Cap-7 factory records. A factory record does not inherit
-`public_icann` or `resolves_to_hub`.
+The `.aziel` names are public index labels. They do not resolve via DNS.
+`.az` is Cap-7 mesh-only and never resolves via ICANN DNS. Public ICANN
+reach is the four hub websites, with `hub_site_public_icann: true` on
+azieleliab.com, azielcorpuslibrary.net, godlock.uk, and hedidntjump.com.
+These hub rows are not Cap-7 factory records. A factory record does not
+inherit `public_icann` or `resolves_to_hub`.
+
+Correction 2026-12-17: the display names above are `.aziel` index labels.
+`.az` stays mesh-only inside Cap-7. Unscoped `public_icann: true`,
+`resolves_to_hub: true`, and `honesty: LIVE` are not properties of those labels.
 
 `azcorpus` + `azlibrary` remain **named mesh-site designs** inside
 azielcorpuslibrary.net (SEMANTIC-BRIDGE-1.0). They are not the Cap-7
@@ -169,7 +175,11 @@ FragGate LIVE_OPS stay `health`, `assign`, `verify-receipt`, `bridge`,
 - A Cap-7 factory record with `resolves_to_hub: true`, a `LIVE` stamp, or a `.az` suffix
 - Citing the named Worker as CF 1042 dead after this deploy
 
-Designed AZ-domain `resolves_to_hub: true` + `public_icann: true` is the
-public internet path. It is not a refuse.
+The public internet path is the four hub websites. `.aziel` index labels
+do not resolve via DNS. `.az` is Cap-7 mesh-only and never resolves via
+ICANN DNS. That path is not a refuse.
+
+Correction 2026-12-17: an AZ-domain door is not `resolves_to_hub: true`
+plus `public_icann: true`. Those flags belong to the hub websites only.
 
 Identity: **Aziel Eliab** only.

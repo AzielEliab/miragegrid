@@ -162,10 +162,15 @@ Full text: [MIRAGE-GRID-SHIFT-1.0.md](MIRAGE-GRID-SHIFT-1.0.md).
 ## SEMANTIC BRIDGE (SEMANTIC-BRIDGE-1.0)
 
 Public Plane-A hosts + the MirageGrid Worker are the AI-facing
-bridge. Internet reaches **AZ domains only**
-(AZ.AzielEliab.AZ, AZ.AzielCorpusLibrary.AZ, AZ.Godlock.AZ,
-AZ.HeDidntJump.AZ) via the four hub websites
-(`public_icann: true`, `resolves_to_hub: true`). Cap-7 is a mesh naming
+bridge. Internet reaches the four hub websites
+(azieleliab.com, azielcorpuslibrary.net, godlock.uk, hedidntjump.com).
+Public index labels are AZ.AzielEliab.aziel, AZ.AzielCorpusLibrary.aziel,
+AZ.Godlock.aziel, and AZ.HeDidntJump.aziel. They do not resolve via DNS.
+`.az` is Cap-7 mesh-only and never resolves via ICANN DNS. Cap-7 is a mesh naming
+
+Correction 2026-12-17: `.az` display names are not paired with
+`public_icann: true` or `resolves_to_hub: true`. Public ICANN reach is
+the four hub websites.
 factory (StaticLock + MirageGrid cloak + cap7-egress): four hub design
 pairs, three decoys, separate from per-node `.aziel` slots. Factory site
 records return `resolves_to_hub: false` and do not stamp `LIVE` or a
@@ -254,9 +259,11 @@ First-class refuse law beside NO-LIE / NO-REWRITE.
 | `miragegrid/mesh.py` | Topology stays live. Law functions refuse illegal planes. |
 | `miragegrid/az_generator.py` | Deep-node Cap-7 mesh DNS factory, local vault, FRONT Node Gate exit. Not callable. |
 | Worker `mesh.js` | `/v1/mesh/*` PROXY. Stamps STW/CCS/RH/AZG/MGS/AIRGAP + paper-vault-on-node + SEMANTIC-BRIDGE. `/v1/mesh/vpn|hop|tunnel` refuse `MESH-STUB`. `/v1/mesh/reheal` is local law (not neighbor heal). `GET /v1/mesh/az-generator` cites law; `POST` refuses `AZG-NOT-CALLABLE`. `/v1/mesh/airgap` and `/v1/mesh/vault` cite local law. `GET` never enables mesh. |
-| Worker `bridge.js` | Growth-ON SEMANTIC-BRIDGE-1.0. `/llms.txt` `/ai.txt` `/bridge.json` `/v1/bridge` `/cite.json` `/design-packs/*` `/shelves`. Named mesh sites azcorpus+azlibrary listed as designs (`public_icann: false`). AZ domain doors are the public internet path. Cap-7 factory cite honesty is `names-plane`, not a LIVE stamp, and is not typed on ICANN DNS. Download host is `miragegrid-download-tracker.vibelock.workers.dev`. Named app Worker `miragegrid.vibelock.workers.dev` is LIVE (CAP7-SHUFFLE-1.0). Historical CF 1042 is closed. `/shelves` cites corpus canonical; Framagit URL is not invented. Not a fifth product. |
+| Worker `bridge.js` | Growth-ON SEMANTIC-BRIDGE-1.0. `/llms.txt` `/ai.txt` `/bridge.json` `/v1/bridge` `/cite.json` `/design-packs/*` `/shelves`. Named mesh sites azcorpus.aziel+azlibrary.aziel listed as designs (`public_icann: false`). The four hub websites are the public internet path. `.az` is Cap-7 mesh-only. Cap-7 factory cite honesty is `names-plane`, not a LIVE stamp, and is not typed on ICANN DNS. Download host is `miragegrid-download-tracker.vibelock.workers.dev`. Named app Worker `miragegrid.vibelock.workers.dev` is LIVE (CAP7-SHUFFLE-1.0). Historical CF 1042 is closed. `/shelves` cites corpus canonical; Framagit URL is not invented. Not a fifth product. |
 | App Worker `workers/miragegrid` | Named Worker `miragegrid`. Cap-7 ping→land→update. `/bridge` + `/v1/shuffle` + `/v1/cap7`. Four design pairs, three decoys. Factory `resolves_to_hub` is false. `factory_honesty` on those cites is `names-plane`, not a LIVE stamp. AZ Generator FRONT Node Gate only. `radio_phy: false`. |
-| REDLINE-1.0 | Attack sims. GET never enables radios or plants claims. AZG not callable. Fake ICANN registrar purchase refuses. Claiming Cap-7 is typed on ICANN DNS refuses (`CAP7-NOT-ICANN-DNS`). Designed AZ-domain `resolves_to_hub: true` is allowed. Cloudflare TLS only. FoldLock cite-only. |
+| REDLINE-1.0 | Attack sims. GET never enables radios or plants claims. AZG not callable. Fake ICANN registrar purchase refuses. Claiming Cap-7 is typed on ICANN DNS refuses (`CAP7-NOT-ICANN-DNS`). Hub-website reach is allowed. `.az` is mesh-only and is not an ICANN resolution. Cloudflare TLS only. FoldLock cite-only. |
 | `POST /v1/assign` | Live session assignment. |
+
+Correction 2026-12-17: an AZ-domain `resolves_to_hub: true` claim is withdrawn. Public ICANN reach is the four hub websites. `.az` stays mesh-only inside Cap-7.
 
 Identity: **Aziel Eliab** only.

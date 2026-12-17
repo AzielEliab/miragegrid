@@ -515,7 +515,7 @@ function cap7Label(host) {
 function refuseCap7OnIcann() {
   return verdict(false, "CAP7-NOT-ICANN-DNS", "refuse", "Cap-7 is not publicly typed on ICANN DNS. Internet reaches AZ domains via the four hub websites.", {
     typed_on_icann_dns: false,
-    internet_reaches: "az-domains",
+    internet_reaches: "hub-websites",
     factory_honesty: "names-plane",
     icann_registrar_purchase: false,
   });
@@ -556,13 +556,13 @@ async function entryFromClaim(claim) {
   const pack = hex64(claim.design_pack_sha256 || packObj.sha256 || claim.pack_sha256);
   const wantsResolve = claim.resolves_to_hub === true || !!claim.cname_to_hub || !!claim.redirect_to_hub || azDoor || hubLink;
   const entry = {
-    status: azDoor ? "az-domain" : status,
+    status: azDoor ? "hub-website" : status,
     access: accessFor(claim, hosted),
-    icann: azDoor,
-    public_icann: azDoor,
-    typed_on_icann_dns: cap7Name ? false : azDoor,
-    internet_reachable: azDoor && !cap7Name,
-    resolves_to_hub: !!(wantsResolve && (designOf || azDoor)),
+    icann: false,
+    public_icann: false,
+    typed_on_icann_dns: false,
+    internet_reachable: false,
+    resolves_to_hub: azDoor ? false : !!(wantsResolve && designOf),
     name_may_change: true,
     fifth_product: false,
     cap7: !!cap7Name,
@@ -612,13 +612,10 @@ async function entryFromClaim(claim) {
     entry.canonical_hub = designOf;
     entry.internet_url = designOf;
     entry.hub_site_internet_reachable = true;
-    entry.internet_reachable = true;
     entry.hub_site_public_icann = true;
-    entry.public_icann = true;
     entry.hub_site_resolves_to_hub = true;
-    entry.resolves_to_hub = true;
     entry.hub_site_honesty = "LIVE";
-    entry.honesty = "LIVE";
+    entry.honesty = "names-plane";
     entry.anchored_by_live_nodes = true;
     entry.domain_anchor = "live-nodes";
     entry.shuffle_once = true;

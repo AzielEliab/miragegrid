@@ -115,7 +115,7 @@ export function mcpCite() {
     typed_on_icann_dns: false,
     cap7_typed_on_icann_dns: false,
     public_icann_registrar: false,
-    internet_reaches: "az-domains",
+    internet_reaches: "hub-websites",
     name_may_change: true,
     doors: publicSurfaceDoors(),
     bridge_code: bridge.code,
