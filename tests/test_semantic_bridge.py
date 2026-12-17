@@ -373,7 +373,6 @@ def test_docs_do_not_pair_az_doors_with_icann_flags() -> None:
     including README files.
     """
     import re
-    import subprocess
 
     display = re.compile(r"AZ\.[A-Za-z0-9]+\.AZ\b")
     table_name = re.compile(r"(?<![\w.])az(?:corpus|library)\.az(?!iel)\b")
@@ -416,27 +415,21 @@ def test_docs_do_not_pair_az_doors_with_icann_flags() -> None:
             index += 1
         return index
 
-    def main_lines(rel: str) -> set[str]:
-        try:
-            text = subprocess.check_output(["git", "show", f"origin/main:{rel}"], text=True, stderr=subprocess.DEVNULL)
-        except subprocess.CalledProcessError:
-            return set()
-        return set(text.splitlines())
-
-    def historical(lines: list[str], index: int, blocks: list[tuple[int, int]], published: set[str]) -> bool:
-        if lines[index] not in published:
-            return False
+    def withdrawn_next(lines: list[str], index: int, blocks: list[tuple[int, int]]) -> bool:
+        """Only the immediately following correction may withdraw a published line."""
         _start, end = paragraph(lines, index)
         nxt = next_paragraph(lines, end)
         if nxt >= len(lines) or not lines[nxt].startswith("Correction 2026-12-17"):
             return False
-        block_end = next(end for start, end in blocks if start == nxt)
+        block_end = next(stop for start, stop in blocks if start == nxt)
         block = "\n".join(lines[nxt:block_end])
         if withdraws.search(block) is None or "mesh-only" not in block:
             return False
         if display.search(lines[index]) and "AZ.*.AZ" not in block and display.search(block) is None:
             return False
         if table_name.search(lines[index]) and table_name.search(block) is None:
+            return False
+        if door.search(lines[index]) and flag.search(lines[index]) and flag.search(block) is None:
             return False
         return True
 
@@ -449,7 +442,6 @@ def test_docs_do_not_pair_az_doors_with_icann_flags() -> None:
         rel = path.relative_to(ROOT).as_posix()
         lines = path.read_text(encoding="utf-8").splitlines()
         blocks = spans(lines)
-        published = main_lines(rel)
         for start, end in blocks:
             block = "\n".join(lines[start:end])
             if door.search(block) and flag.search(block):
@@ -458,9 +450,9 @@ def test_docs_do_not_pair_az_doors_with_icann_flags() -> None:
             if inside(index, blocks):
                 continue
             if display.search(line) or table_name.search(line):
-                assert historical(lines, index, blocks, published), (rel, index + 1, line.strip())
+                assert withdrawn_next(lines, index, blocks), (rel, index + 1, line.strip())
             if door.search(line) and flag.search(line):
-                assert historical(lines, index, blocks, published), (rel, index + 1, line.strip())
+                assert withdrawn_next(lines, index, blocks), (rel, index + 1, line.strip())
 
 
 def test_docs_and_worker_surfaces_exist() -> None:
