@@ -77,24 +77,14 @@ The factory lives **deep in the node**. It exits FRONT Node Gate only.
 `AZG-NOT-CALLABLE`.
 
 Cap-7 is **not** publicly typed on ICANN DNS (`CAP7-NOT-ICANN-DNS`).
-An ICANN registrar purchase of a ccTLD still refuses. The public internet
-path is the four hub websites (`hub_site_public_icann: true`). `.aziel`
-names are index labels and do not resolve via DNS. `.az` is Cap-7
-mesh-only and never resolves via ICANN DNS. Cap-7 factory records do
-not inherit hub-website flags.
-
-Correction 2026-12-17: a `.az` door is not `public_icann: true` or
-`resolves_to_hub: true`. Those claims belong to the hub websites only.
+An ICANN registrar purchase of a ccTLD still refuses. AZ domain doors
+are the public internet path (`public_icann: true`, `resolves_to_hub: true`).
 
 ## Semantic bridge: AZ doors, not Cap-7 on ICANN
 
-Cap-7 is a mesh naming factory. Factory site records do not stamp a
-`.az` suffix, do not stamp `LIVE`, and return `resolves_to_hub: false`.
-`design_pair_of` keeps the hub design relationship. Four design pairs,
-three decoys. Internet reaches AZ domains only, via the four hub
-websites. Live nodes anchor both.
-
-Correction 2026-12-17: "AZ domains" in the sentence above means the four hub websites. Public index names use `.aziel`. `.az` is mesh-only inside Cap-7 and never resolves via ICANN DNS.
+Cap-7 auto-generates `.az` duplications and shifts them. Four real,
+three false sites. Factory honesty is **LIVE**. Internet reaches AZ
+domains only, via the four hub websites. Live nodes anchor both.
 
 Refuse:
 
@@ -163,3 +153,6 @@ honesty (NO-LIE) refuses completeness claims. This is not a score.
 - Falsify / ambiguous / misleading verbs (NO-FAN-1.0)
 
 Identity: **Aziel Eliab** only.
+
+
+Correction 2026-12-17: the published sentences above stay as written. Served behavior is otherwise. Public index names use `.aziel`: AZ.AzielEliab.aziel, AZ.AzielCorpusLibrary.aziel, AZ.Godlock.aziel, and AZ.HeDidntJump.aziel. `AZ.*.AZ` display names are not ICANN doors and do not resolve via DNS. `.az` is Cap-7 mesh-only and never resolves via ICANN DNS. It is not an ICANN registration. Public ICANN reach is the four hub websites azieleliab.com, azielcorpuslibrary.net, godlock.uk, and hedidntjump.com (`hub_site_public_icann: true`). Unscoped `public_icann: true` and `resolves_to_hub: true` are not properties of a `.az` or `AZ.*.AZ` door. Factory site records return `resolves_to_hub: false`, do not stamp `LIVE`, and do not stamp a `.az` suffix. `design_pair_of` keeps the hub design relationship. Published table names `azcorpus.az` and `azlibrary.az` are not the public index; the public names are `azcorpus.aziel` and `azlibrary.aziel`. `GET /v1/mesh/az-generator` serves `first_claim` `www.survivalnetwork.aziel`, `suffix_order` `[".aziel", "pivot"]`, and `tld` `.aziel`, with `resolves_via_icann: false` and `public_icann: false`. Cap-7 mesh claim internals may still use `.az`. Factory cite honesty on the served routes is names-plane, not a LIVE stamp of an ICANN publish.

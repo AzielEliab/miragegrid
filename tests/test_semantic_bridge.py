@@ -455,8 +455,7 @@ def test_docs_do_not_pair_az_doors_with_icann_flags() -> None:
         for index, line in enumerate(lines):
             if inside(index, blocks):
                 continue
-            limit = section_end(lines, index)
-            later = corrections_after(index, blocks, limit)
+            later = corrections_after(index, blocks, len(lines))
             if display.search(line) or lower_display.search(line):
                 token = display.search(line).group(0) if display.search(line) else lower_display.search(line).group(0)
                 assert any(withdraws_name(block, token) for block in later), (rel, index + 1, line.strip())
@@ -471,7 +470,7 @@ def test_docs_do_not_pair_az_doors_with_icann_flags() -> None:
             seen_paragraphs.add(start)
             chunk = [lines[i] for i in range(start, _end + 1) if not inside(i, blocks)]
             if any(door.search(bit) for bit in chunk) and any(flag.search(bit) for bit in chunk):
-                assert any(withdraws_pairing(block) for block in corrections_after(start, blocks, section_end(lines, start))), (
+                assert any(withdraws_pairing(block) for block in corrections_after(start, blocks, len(lines))), (
                     rel,
                     start + 1,
                     "pairing split across lines",

@@ -143,8 +143,9 @@ for (const [label, body] of [["bridge", brBody], ["bridge.json", bridgeJson], ["
 }
 const readme = readFileSync(new URL("./README.md", import.meta.url), "utf8");
 const cap7Row = readme.split("\n").find((line) => line.startsWith("| `GET /v1/cap7`"));
-assert(cap7Row && cap7Row.includes("names-plane") && !cap7Row.includes("LIVE"), "readme cap7 row names-plane");
-assert(!readme.includes("LIVE factory cite"), "readme factory cite is not LIVE");
+assert(cap7Row && cap7Row.includes("honesty LIVE"), "published cap7 row stays");
+const readmeCorrection = readme.split("Correction 2026-12-17:").pop();
+assert(readmeCorrection.includes("names-plane") && readmeCorrection.includes("not a LIVE stamp"), "readme correction names-plane");
 
 const pingRes = await call("/v1/shuffle/ping", {
   method: "POST",

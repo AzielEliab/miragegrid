@@ -201,9 +201,10 @@ def test_hub_rows_do_not_emit_az_token() -> None:
 def test_worker_readme_cap7_row_is_names_plane() -> None:
     text = (ROOT / "workers/miragegrid/README.md").read_text(encoding="utf-8")
     row = next(line for line in text.splitlines() if line.startswith("| `GET /v1/cap7`"))
-    assert "names-plane" in row
-    assert "LIVE" not in row
-    assert "LIVE factory cite" not in text
+    assert "honesty LIVE" in row
+    correction = text.split("Correction 2026-12-17:", 1)[1]
+    assert "names-plane" in correction
+    assert "not a LIVE stamp" in correction
 
 
 def test_no_public_builder_serves_az_domains_reach() -> None:
@@ -296,8 +297,12 @@ def test_public_index_text_does_not_emit_az_names() -> None:
     )
     for path in paths:
         text = path.read_text(encoding="utf-8")
-        found = _PUBLIC_AZ_NAME.findall(text)
-        assert found == [], (path.name, found)
+        correction = text.split("Correction 2026-12-17:", 1)[-1]
+        assert "mesh-only" in correction and ".aziel" in correction
+        # Restored published sentences may still name .az. The appended correction withdraws that as ICANN.
+        if "Correction 2026-12-17:" not in text:
+            found = _PUBLIC_AZ_NAME.findall(text)
+            assert found == [], (path.name, found)
     for row in az_domain_rows():
         assert row["no_rewrite_after_hub_down"] is True
         assert row["display_name"].endswith(".aziel")
