@@ -115,11 +115,11 @@ def test_fake_icann_and_resolve_to_hub_refuse() -> None:
     assert build_bridge_registry([], typed_on_icann_dns=True)["code"] == "CAP7-NOT-ICANN-DNS"
     doors = build_bridge_registry([], public_icann=True)
     assert doors["ok"] is True
-    assert doors["internet_reaches"] == "az-domains"
+    assert doors["internet_reaches"] == "hub-websites"
     law = semantic_bridge_dict()
     assert law["public_icann"] is False
     assert law["cap7_typed_on_icann_dns"] is False
-    assert law["internet_reaches"] == "az-domains"
+    assert law["internet_reaches"] == "hub-websites"
     assert law["callable"] is False
 
 

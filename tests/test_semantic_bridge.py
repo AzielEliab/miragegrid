@@ -60,8 +60,9 @@ def test_law_stamp_public_icann_false_and_person() -> None:
     assert law["public_icann"] is False
     assert law["resolves_to_hub"] is False
     assert law["name_may_change"] is True
-    assert law["first_flag"] == FIRST_CLAIM_NAME
-    assert law["suffix_order"] == [".az", ".aziel", "pivot"]
+    assert law["first_flag"] == "www.survivalnetwork.aziel"
+    assert law["public_index_suffix"] == ".aziel"
+    assert law["suffix_order"] == [".aziel", "pivot"]
     assert law["public_host_pair"] == PUBLIC_HOST_PAIR
     assert law["preferred_public_pair"] == list(PREFERRED_PUBLIC_PAIR)
     assert law["fifth_product"] is False
@@ -83,6 +84,38 @@ def test_law_stamp_public_icann_false_and_person() -> None:
     assert mesh["semantic_bridge"]["public_icann"] is False
 
 
+def test_public_registry_has_no_az_domain_icann_key() -> None:
+    import re
+
+    from miragegrid.sidenet import sidenet_dict
+
+    bad = re.compile(r"^az_domains?_public_icann$")
+
+    def walk(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                assert bad.match(str(key)) is None, key
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    door = build_bridge_registry([])
+    assert door["internet_reaches"] == "hub-websites"
+    assert "azcorpus.az" not in door["names"]
+    assert "azcorpus.aziel" in door["names"]
+    walk(door)
+    walk(hosted_bridge_document())
+    walk(sidenet_dict())
+    shown = build_bridge_registry(
+        [{"name": "az.azieleliab.az", "design_of": "https://www.azieleliab.com/"}]
+    )
+    label = shown["names"]["az.azieleliab.az"]
+    assert label["public_icann"] is False
+    assert label["icann"] is False
+    assert label["honesty"] != "LIVE"
+
+
 def test_empty_cap7_is_slot_empty_list() -> None:
     empty = build_bridge_registry([])
     assert empty["ok"] is True
@@ -93,10 +126,11 @@ def test_empty_cap7_is_slot_empty_list() -> None:
     assert empty["invented_first_flag_https"] is False
     assert empty["public_icann"] is False
     assert FIRST_CLAIM_NAME not in empty["names"]
-    assert "azcorpus.az" in empty["names"]
-    assert "azlibrary.az" in empty["names"]
-    corpus = empty["names"]["azcorpus.az"]
-    library = empty["names"]["azlibrary.az"]
+    assert "azcorpus.aziel" in empty["names"]
+    assert "azlibrary.aziel" in empty["names"]
+    assert "azcorpus.az" not in empty["names"]
+    corpus = empty["names"]["azcorpus.aziel"]
+    library = empty["names"]["azlibrary.aziel"]
     assert corpus["status"] == "named-mesh-site"
     assert corpus["public_icann"] is False
     assert corpus["download_open"] is True
@@ -122,7 +156,7 @@ def test_empty_cap7_is_slot_empty_list() -> None:
     assert hosted["claimed"] == 0
     assert hosted["slots"] == []
     assert hosted["code"] == "BRIDGE-EMPTY"
-    assert set(hosted["names"]) == {"azcorpus.az", "azlibrary.az"}
+    assert set(hosted["names"]) == {"azcorpus.aziel", "azlibrary.aziel"}
     assert FIRST_CLAIM_NAME not in hosted["names"]
     assert hosted["design_packs"]["azcorpus"]["sha256"] == design_pack_sha256("azcorpus")
     assert hosted["design_packs"]["azlibrary"]["sha256"] == design_pack_sha256("azlibrary")
@@ -227,7 +261,9 @@ def test_refuse_hub_resolution_and_icann_publish() -> None:
     assert refuse_hub_resolution()["code"] == "BRIDGE-NO-HUB-RESOLVE"
     doors = build_bridge_registry([], public_icann=True)
     assert doors["ok"] is True
-    assert doors["internet_reaches"] == "az-domains"
+    assert doors["internet_reaches"] == "hub-websites"
+    assert doors["hub_site_public_icann"] is True
+    assert "az_domain_public_icann" not in doors
     assert doors["cap7_typed_on_icann_dns"] is False
     assert build_bridge_registry([], icann_publish=True)["code"] == "BRIDGE-NO-ICANN-PUBLISH"
     assert build_bridge_registry([], cctld_purchase=True)["code"] == "BRIDGE-NO-ICANN-PUBLISH"
@@ -255,8 +291,12 @@ def test_refuse_hub_resolution_and_icann_publish() -> None:
     assert flag["code"] == "CAP7-NOT-ICANN-DNS"
     hub_name = build_bridge_registry([{"name": "azieleliab.com"}])
     assert hub_name["ok"] is True
-    assert hub_name["names"]["azieleliab.com"]["public_icann"] is True
-    assert hub_name["names"]["azieleliab.com"]["internet_reachable"] is True
+    assert hub_name["names"]["azieleliab.com"]["status"] == "hub-website"
+    assert hub_name["names"]["azieleliab.com"]["hub_site_public_icann"] is True
+    assert hub_name["names"]["azieleliab.com"]["hub_site_internet_reachable"] is True
+    assert hub_name["names"]["azieleliab.com"]["public_icann"] is False
+    assert hub_name["names"]["azieleliab.com"]["icann"] is False
+    assert hub_name["names"]["azieleliab.com"]["honesty"] != "LIVE"
     assert hub_name["names"]["azieleliab.com"]["cap7"] is False
 
 
@@ -289,8 +329,8 @@ def test_zone_bridge_registry_does_not_map_to_hubs() -> None:
     _assert_mesh_entry_law(doc["names"]["mesh-only-three.az"])
     labels = {row["label"] for row in DESIGN_HUBS}
     assert labels == {"azieleliab", "azielcorpuslibrary", "godlock", "hedidntjump"}
-    assert "azcorpus.az" in doc["names"]
-    assert doc["names"]["azcorpus.az"]["fifth_product"] is False
+    assert "azcorpus.aziel" in doc["names"]
+    assert doc["names"]["azcorpus.aziel"]["fifth_product"] is False
     assert doc["fifth_product"] is False
 
 
@@ -323,6 +363,118 @@ def test_preferred_pair_bumps_generic_public_hosts() -> None:
     assert doc["names"]["azcorpus.az"]["upload_auth"] == "none"
     assert doc["names"]["azlibrary.az"]["upload_auth"] == "token"
     assert doc["names"]["azcorpus.az"]["canonical_hub"] == CORPUS_HUB
+
+
+def test_docs_do_not_pair_az_doors_with_icann_flags() -> None:
+    """AZ.*.AZ, a lowercase .az display, or a .az door plus an ICANN claim fails outside a withdrawing correction.
+
+    The pardon is the correction in the same section that names the claim.
+    A later unrelated correction does not pardon it. README files and SKILL.md
+    are included. No git history is required.
+    """
+    import re
+
+    display = re.compile(r"AZ\.[A-Za-z0-9]+\.AZ\b")
+    lower_display = re.compile(r"\baz\.[a-z0-9]+\.az\b")
+    table_name = re.compile(r"(?<![\w.])az(?:corpus|library)\.az(?!iel)\b")
+    door = re.compile(r"AZ\.[A-Za-z0-9]+\.AZ\b|AZ[- ]domain|(?<![\w.])\.az(?!iel)\b|\baz\.[a-z0-9]+\.az\b", re.I)
+    flag = re.compile(
+        r"(?<!hub_site_)public_icann:\s*`?true`?|(?<!hub_site_)resolves_to_hub:\s*`?true`?|honesty:\s*`?LIVE`?",
+        re.I,
+    )
+    negation = re.compile(r"\b(withdrawn|never|not)\b", re.I)
+
+    def spans(lines: list[str]) -> list[tuple[int, int]]:
+        found: list[tuple[int, int]] = []
+        index = 0
+        while index < len(lines):
+            if lines[index].startswith("Correction 2026-12-17"):
+                start = index
+                index += 1
+                while index < len(lines) and lines[index].strip():
+                    index += 1
+                found.append((start, index))
+            else:
+                index += 1
+        return found
+
+    def inside(index: int, blocks: list[tuple[int, int]]) -> bool:
+        return any(start <= index < end for start, end in blocks)
+
+    def paragraph(lines: list[str], index: int) -> tuple[int, int]:
+        start = index
+        while start > 0 and lines[start - 1].strip():
+            start -= 1
+        end = index
+        while end + 1 < len(lines) and lines[end + 1].strip():
+            end += 1
+        return start, end
+
+    def section_end(lines: list[str], index: int) -> int:
+        for cursor in range(index + 1, len(lines)):
+            if lines[cursor].startswith("#"):
+                return cursor
+        return len(lines)
+
+    def corrections_after(index: int, blocks: list[tuple[int, int]], limit: int) -> list[str]:
+        texts: list[str] = []
+        for start, end in blocks:
+            if index < start < limit:
+                texts.append("\n".join(lines[start:end]))
+        return texts
+
+    def withdraws_name(block: str, token: str) -> bool:
+        named = token in block or "AZ.*.AZ" in block or "az.*.az" in block
+        return named and negation.search(block) is not None and "mesh-only" in block
+
+    def withdraws_pairing(block: str) -> bool:
+        return negation.search(block) is not None and flag.search(block) is not None and (
+            "mesh-only" in block or "AZ-domain" in block or ".az" in block
+        )
+
+    paths = sorted((ROOT / "docs").rglob("*.md"))
+    paths.extend(sorted(ROOT.rglob("README.md")))
+    skill = ROOT / "SKILL.md"
+    if skill.exists():
+        paths.append(skill)
+    for path in paths:
+        rel = path.relative_to(ROOT).as_posix()
+        lines = path.read_text(encoding="utf-8").splitlines()
+        blocks = spans(lines)
+        for start, end in blocks:
+            block = "\n".join(lines[start:end])
+            if door.search(block) and flag.search(block) and negation.search(block) is None:
+                raise AssertionError((rel, start + 1, "correction restates a positive AZ-domain ICANN claim"))
+            for line in lines[start:end]:
+                if re.search(r"AZ[- ]domain", line, re.I) and re.search(
+                    r"(?<!hub_site_)public_icann:\s*`?true`?", line, re.I
+                ):
+                    if negation.search(line) is None:
+                        raise AssertionError((rel, start + 1, "correction restates a positive AZ-domain ICANN claim", line.strip()))
+        seen_paragraphs: set[int] = set()
+        for index, line in enumerate(lines):
+            if inside(index, blocks):
+                continue
+            later = corrections_after(index, blocks, len(lines))
+            if display.search(line) or lower_display.search(line):
+                token = display.search(line).group(0) if display.search(line) else lower_display.search(line).group(0)
+                assert any(withdraws_name(block, token) for block in later), (rel, index + 1, line.strip())
+            if table_name.search(line):
+                token = table_name.search(line).group(0)
+                assert any(withdraws_name(block, token) for block in later), (rel, index + 1, line.strip())
+            if door.search(line) and flag.search(line):
+                assert any(withdraws_pairing(block) for block in later), (rel, index + 1, line.strip())
+            start, _end = paragraph(lines, index)
+            if start in seen_paragraphs:
+                continue
+            seen_paragraphs.add(start)
+            chunk = [lines[i] for i in range(start, _end + 1) if not inside(i, blocks)]
+            if any(door.search(bit) for bit in chunk) and any(flag.search(bit) for bit in chunk):
+                assert any(withdraws_pairing(block) for block in corrections_after(start, blocks, len(lines))), (
+                    rel,
+                    start + 1,
+                    "pairing split across lines",
+                )
 
 
 def test_docs_and_worker_surfaces_exist() -> None:

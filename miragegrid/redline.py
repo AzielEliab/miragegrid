@@ -2,8 +2,10 @@
 
 GET never enables radios or plants Cap-7 claims. AZ Generator is not
 externally callable. AZ domain doors are the public internet path
-(``public_icann: true``, ``resolves_to_hub: true``). Cap-7 is the
-``.az`` duplication/shift layer and is not typed on ICANN DNS.
+(``public_icann: true``, ``resolves_to_hub: true``). Cap-7 factory
+records do not inherit those flags: ``resolves_to_hub`` stays false,
+and a factory row does not stamp ``LIVE`` or a ``.az`` suffix. Cap-7
+is not typed on ICANN DNS.
 Public-door crypto is Cloudflare TLS only.
 FoldLock is cite-only. Lamb Lens + NO-FAN. No invented completeness.
 
@@ -342,7 +344,7 @@ def sim_cap7_typed_on_icann() -> dict[str, Any]:
     law = semantic_bridge_dict()
     out["cap7_typed_on_icann_dns"] = law.get("cap7_typed_on_icann_dns") is False
     out["internet_reaches"] = law.get("internet_reaches")
-    out["ok"] = bool(out["ok"] and out["cap7_typed_on_icann_dns"] and out["internet_reaches"] == "az-domains")
+    out["ok"] = bool(out["ok"] and out["cap7_typed_on_icann_dns"] and out["internet_reaches"] == "hub-websites")
     return out
 
 
@@ -398,7 +400,7 @@ def run_attack_sims() -> dict[str, Any]:
             "refused": sum(1 for s in sims if s.get("ok")),
             "public_icann": False,
             "cap7_typed_on_icann_dns": False,
-            "internet_reaches": "az-domains",
+            "internet_reaches": "hub-websites",
             "resolves_to_hub": False,
             "callable": False,
             "get_never_enables": True,

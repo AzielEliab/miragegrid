@@ -97,7 +97,7 @@ def _stamp(out: dict[str, Any]) -> dict[str, Any]:
 
 
 def sidenet_dict() -> dict[str, Any]:
-    """Cite AZnet pairing. L0 AZ-domain doors stay public_icann true."""
+    """Cite AZnet pairing. L0 hub website URLs stay ICANN. The .aziel labels do not resolve via DNS."""
     return _stamp(
         {
             "ok": True,
@@ -109,9 +109,15 @@ def sidenet_dict() -> dict[str, Any]:
             "l0": {
                 "changed": False,
                 "plane": L0_PLANE,
-                "internet_reaches": "az-domains",
-                "az_domains_public_icann": True,
-                "note": "AZ-domain doors and existing public routes stay as they are.",
+                "internet_reaches": "hub-websites",
+                "hub_site_public_icann": True,
+                "hub_site_hosts": [
+                    "azieleliab.com",
+                    "azielcorpuslibrary.net",
+                    "godlock.uk",
+                    "hedidntjump.com",
+                ],
+                "note": "Hub websites are the ICANN doors. .aziel names do not resolve via DNS.",
             },
             "p2": {
                 "name": AZN_NAME,
