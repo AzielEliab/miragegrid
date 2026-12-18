@@ -493,7 +493,19 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.cmd in ("ui", "serve"):
         host = _loopback(args.host or DEFAULT_HOST)
-        serve(host=host, port=int(args.port))
+        from miragegrid.ui import cli_port_choice, port_in_use
+
+        port, fallback = cli_port_choice(int(args.port), DEFAULT_PORT, argv=cleaned)
+        try:
+            serve(host=host, port=port, fallback=fallback)
+        except OSError as exc:
+            if not port_in_use(exc):
+                raise
+            sys.stderr.write(
+                f"Could not listen on {host}:{port}: address already in use "
+                "(by MirageGrid or another local app). Try: miragegrid ui --port <other port>\n"
+            )
+            return 1
         return 0
 
     if args.cmd == "doctor":
