@@ -21,6 +21,25 @@ from miragegrid.receipt import Receipt
 from miragegrid.session import MirageSession
 from miragegrid.ui import DEFAULT_HOST, DEFAULT_PORT, serve
 
+
+def port_number(value: str) -> int:
+    """argparse type for --port: a whole number from 0 to 65535 (0 = OS-picked free port).
+
+    Rejects out-of-range values up front with a usage error (exit 2) instead of
+    letting the bind fail later with OverflowError.
+    """
+    try:
+        port = int(value)
+    except (TypeError, ValueError):
+        raise argparse.ArgumentTypeError(
+            f"port must be a whole number from 0 to 65535 (got {value!r})"
+        ) from None
+    if not 0 <= port <= 65535:
+        raise argparse.ArgumentTypeError(
+            f"port must be a whole number from 0 to 65535 (got {port})"
+        )
+    return port
+
 _LOOPBACK = ("127.0.0.1", "localhost", "::1")
 
 
@@ -153,20 +172,20 @@ def _build_parser() -> MirageParser:
 
     p_vpn = sub.add_parser("vpn", help="Loopback listener (not a hosted VPN, not AZVPN, not anonymity).")
     p_vpn.add_argument("--host", default="127.0.0.1", help="Bind host (loopback only).")
-    p_vpn.add_argument("--port", type=int, default=1080, help="Bind port (default 1080).")
+    p_vpn.add_argument("--port", type=port_number, default=1080, help="Bind port (default 1080).")
 
     p_node = sub.add_parser("node", help="Run one mesh peer listener (loopback).")
     p_node.add_argument("--id", dest="node_id", default="node-01", help="Peer id.")
     p_node.add_argument("--host", default="127.0.0.1", help="Bind host (loopback only).")
-    p_node.add_argument("--port", type=int, default=0, help="Bind port (0 picks a free port).")
+    p_node.add_argument("--port", type=port_number, default=0, help="Bind port (0 picks a free port).")
 
     p_ui = sub.add_parser("ui", help="Open the local console (loopback only).")
     p_ui.add_argument("--host", default=DEFAULT_HOST, help="Bind host (default 127.0.0.1).")
-    p_ui.add_argument("--port", type=int, default=DEFAULT_PORT, help="Bind port (default 8080).")
+    p_ui.add_argument("--port", type=port_number, default=DEFAULT_PORT, help="Bind port (default 8080).")
 
     p_serve = sub.add_parser("serve", help="Same as ui.")
     p_serve.add_argument("--host", default=DEFAULT_HOST, help="Bind host (default 127.0.0.1).")
-    p_serve.add_argument("--port", type=int, default=DEFAULT_PORT, help="Bind port (default 8080).")
+    p_serve.add_argument("--port", type=port_number, default=DEFAULT_PORT, help="Bind port (default 8080).")
 
     sub.add_parser("doctor", help="Check this install. No telemetry.")
 
